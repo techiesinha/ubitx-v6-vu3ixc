@@ -23,8 +23,8 @@ struct Button {
 #define MAX_BUTTONS 17
 const struct Button btn_set[MAX_BUTTONS] PROGMEM = { 
 //const struct Button  btn_set [] = {
-  {0, 10, 159, 36,  "VFOA", "A"},
-  {160, 10, 159, 36, "VFOB", "B"},
+  {0, 10, 159, 30,  "VFOA", "A"},
+  {160, 10, 159, 30, "VFOB", "B"},
   
   {0, 80, 60, 36,  "RIT", "R"},
   {64, 80, 60, 36, "USB", "U"},
