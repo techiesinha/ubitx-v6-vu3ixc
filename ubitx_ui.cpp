@@ -104,14 +104,14 @@ void formatFreq(long f, char *buff) {
 }
 
 void drawCommandbar(char *text){
-  displayFillrect(30,45,280, 32, DISPLAY_NAVY);
-  displayRawText(text, 30, 45, DISPLAY_WHITE, DISPLAY_NAVY);
+  int x = (vfoActive == VFO_A) ? 144 : 0;
+  int w = (vfoActive == VFO_A) ? 175 : 172;
+  displayText(text, x, 45, w, 30, DISPLAY_WHITE, DISPLAY_NAVY, DISPLAY_NAVY);
 }
 
 /** A generic control to read variable values
 */
-int getValueByKnob(int minimum, int maximum, int step_size,  int initial, char* prefix, char *postfix)
-{
+int getValueByKnob(int minimum, int maximum, int step_size,  int initial, char* prefix, char *postfix){
     int knob = 0;
     int knob_value;
 
@@ -144,7 +144,7 @@ int getValueByKnob(int minimum, int maximum, int step_size,  int initial, char* 
       }
       checkCAT();
     }
-   displayFillrect(30,41,280, 32, DISPLAY_NAVY);
+    drawCommandbar("");
    return knob_value;
 }
 
@@ -283,9 +283,10 @@ void displayRIT(){
     strcpy(c, "TX:");
     formatFreq(ritTxFrequency, c+3);
     if (vfoActive == VFO_A)
-      displayText(c, 0, 45,159, 30, DISPLAY_WHITE, DISPLAY_NAVY, DISPLAY_NAVY);
+      displayText(c, 0, 45,143, 30, DISPLAY_WHITE, DISPLAY_NAVY, DISPLAY_NAVY);
     else
-      displayText(c, 160, 45,159, 30, DISPLAY_WHITE, DISPLAY_NAVY, DISPLAY_NAVY);      
+      displayText(c, 176, 45,143, 30, DISPLAY_WHITE, DISPLAY_NAVY, DISPLAY_NAVY);
+      displayFillrect((vfoActive == VFO_A) ? 143 : 173, 50, 0, 20, DISPLAY_WHITE);      
   }
   else {
     if (vfoActive == VFO_A)
@@ -303,13 +304,13 @@ void fastTune(){
     active_delay(50);
   active_delay(300);
   
-  displayRawText("Fast tune", 100, 55, DISPLAY_CYAN, DISPLAY_NAVY);
+  drawCommandbar("Fast tune");
   while(1){
     checkCAT();
 
     //exit after debouncing the btnDown
     if (btnDown()){
-      displayFillrect(100, 55, 120, 24, DISPLAY_NAVY);
+       drawCommandbar("");
 
       //wait until the button is realsed and then return
       while(btnDown())
@@ -691,9 +692,8 @@ void setCwTone(){
         
     tone(CW_TONE, sideTone);
     itoa(sideTone, c, 10);
-    strcpy(b, "CW Tone: ");
+    strcpy(b, "CW Tone:");
     strcat(b, c);
-    strcat(b, " Hz");
     drawCommandbar(b);
     //printLine2(b);
 
@@ -704,7 +704,7 @@ void setCwTone(){
   //save the setting
   EEPROM.put(CW_SIDETONE, sideTone);
 
-  displayFillrect(30,41,280, 32, DISPLAY_NAVY);
+  drawCommandbar("");
   drawStatusbar();
 //  printLine2("");  
 //  updateDisplay();  
