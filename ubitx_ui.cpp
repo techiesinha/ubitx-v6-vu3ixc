@@ -309,7 +309,7 @@ void fastTune(){
 
     //exit after debouncing the btnDown
     if (btnDown()){
-      displayFillrect(100, 55, 120, 30, DISPLAY_NAVY);
+      displayFillrect(100, 55, 120, 24, DISPLAY_NAVY);
 
       //wait until the button is realsed and then return
       while(btnDown())
