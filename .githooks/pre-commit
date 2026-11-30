@@ -1,0 +1,7 @@
+#!/bin/sh
+# No commits on main
+if [ "$(git branch --show-current)" = "main" ]; then
+  echo "Commit blocked on main. Run: git switch -c branch-name"
+  exit 1
+fi
+sh .githooks/secret-scan diff --cached
