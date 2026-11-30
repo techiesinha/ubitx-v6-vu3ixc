@@ -672,11 +672,19 @@ int setCwSpeed(){
 //    updateDisplay();
 }
 
+void showCwTone(){
+  itoa(sideTone, c, 10);
+  strcpy(b, "CW Tone:");
+  strcat(b, c);
+  drawCommandbar(b);
+}
+
 void setCwTone(){
   int knob = 0;
   int prev_sideTone;
      
   tone(CW_TONE, sideTone);
+  showCwTone();
 
   //disable all clock 1 and clock 2 
   while (digitalRead(PTT) == HIGH && !btnDown())
@@ -691,10 +699,7 @@ void setCwTone(){
       continue; //don't update the frequency or the display
         
     tone(CW_TONE, sideTone);
-    itoa(sideTone, c, 10);
-    strcpy(b, "CW Tone:");
-    strcat(b, c);
-    drawCommandbar(b);
+    showCwTone();
     //printLine2(b);
 
     checkCAT();
