@@ -1,0 +1,29 @@
+name: Block on label
+
+# Fail this check whenever a PR carries "Do Not Merge" or "Abandoned"
+# (case-insensitive).  To block merges, add "Block on label / check-labels"
+# as a required status check in Settings → Branches → branch protection rules.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+jobs:
+  check-labels:
+    name: check-labels
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail if blocking label is present
+        env:
+          LABELS_JSON: ${{ toJson(github.event.pull_request.labels.*.name) }}
+        run: |
+          python3 - <<'EOF'
+          import os, json, sys
+          labels = [l.lower() for l in json.loads(os.environ['LABELS_JSON'])]
+          blocking = {'do not merge', 'abandoned'}
+          found = sorted(blocking & set(labels))
+          if found:
+              print(f"::error::PR is blocked — remove label(s): {', '.join(found)}")
+              sys.exit(1)
+          print("OK: no blocking labels.")
+          EOF
