@@ -1,9 +1,29 @@
 # ubitxv6
-uBitx v6.3.1 Arduino sketch
-IMPORTANT: It will compile only if you place this in the Arduino's own sketch directory! This is because of the restricted places that the Arduino searches for it's include files (the headers).
+uBitx v6.3.1 Arduino sketch — VU3IXC fork
 
-- This is refactored to remove dependencies on any library except the standard Arduino libraries of SPI, I2C, EEPROM, etc.
-- This works with ILI9341 display controller. The pins used by the TFT display are the same as that of the 16x2 LCD display of the previous versions.
-- As the files are now split into .cpp files, the nano gui, morse reader, etc. can be reused in other projects as well
+IMPORTANT: It will compile only if you place this in the Arduino's own sketch directory! This is because of the restricted places that the Arduino searches for its include files (the headers).
+
+- Refactored to remove dependencies on any library except the standard Arduino libraries of SPI, I2C, EEPROM, etc.
+- Works with ILI9341 display controller. The pins used by the TFT display are the same as that of the 16x2 LCD display of the previous versions.
+- As the files are now split into .cpp files, the nano gui, morse reader, etc. can be reused in other projects as well.
 
 This is released under GPL v3 license.
+
+---
+
+## Bugs Fixed
+
+| # | PR | Description | Fix |
+|---|-----|-------------|-----|
+| 1 | [PR #3](https://github.com/techiesinha/ubitx-v6-vu3ixc/pull/3) | **VFO frequency box border erasure** — Switching to RIT, WPM, TON or entering a frequency via touch erased the bottom border of the active VFO frequency box. The VFO box height was 36 px, whose bottom fell exactly on the row those dialogs cleared. | Reduced VFO box height from 36 to 30 px, moving the bottom border above the cleared area. |
+| 2 | [PR #4](https://github.com/techiesinha/ubitx-v6-vu3ixc/pull/4) | **Fast tune clips button borders** — Exiting Fast tune mode erased parts of the top borders of the USB, LSB and CW mode buttons on both VFO-A and VFO-B display areas. | Corrected the command-bar clear rectangle so it no longer overlaps the button row above it. |
+| 3 | [PR #5](https://github.com/techiesinha/ubitx-v6-vu3ixc/pull/5) | **Setting dialogs overwrite RIT TX frequency** — With RIT enabled the WPM, TON and Fast tune command bars were drawn over the same display area as the TX frequency, corrupting it. | Command bars for these settings are now drawn in the half of the bar that does not overlap the TX frequency; a vertical divider separates the two regions. |
+| 4 | [PR #6](https://github.com/techiesinha/ubitx-v6-vu3ixc/pull/6) | **CW Tone dialog shows blank value on open** — Opening the TON dialog showed no value in the command bar until the encoder was first turned, leaving the user with no feedback on the current setting. | Added `showCwTone()` and called it both on dialog open and on every encoder step. |
+
+---
+
+## New Features
+
+| # | PR | Feature | Description |
+|---|-----|---------|-------------|
+| 1 | [PR #7](https://github.com/techiesinha/ubitx-v6-vu3ixc/pull/7) | **Operator callsign entry and persistent status bar display** | Adds a 6-character operator callsign entered via a new "Callsign..." item in the Setup menu, stored in EEPROM (addresses 360–365), and displayed right-aligned in the bottom status bar. The encoder cycles through space, A–Z and 0–9 for each character; a short press advances to the next position (saving on the last); a long press (≥ 500 ms) cancels without saving. If no callsign is set (all spaces), the firmware version "v6.1" is shown instead. The callsign is redrawn as part of the existing status bar refresh — no additional screen updates introduced. Also resolves the pre-existing issue where the firmware version text was permanently erased by any `drawStatusbar()` call. |

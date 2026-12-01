@@ -1,1 +1,20 @@
+# Normalise all text files to LF in the repo and on checkout
+* text=auto eol=lf
+
+# Arduino source files — always LF
+*.ino  text eol=lf
+*.cpp  text eol=lf
+*.c    text eol=lf
+*.h    text eol=lf
+
+# Documentation / config — always LF
+*.md   text eol=lf
+*.txt  text eol=lf
+
+# Keep hooks LF (already set, retained for explicitness)
 .githooks/* text eol=lf
+
+# Binary files — no line-ending conversion
+*.png  binary
+*.jpg  binary
+*.bmp  binary

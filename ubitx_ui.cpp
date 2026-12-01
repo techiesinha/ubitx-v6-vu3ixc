@@ -407,15 +407,13 @@ void enterFreq(){
 
 void drawCWStatus(){
   displayFillrect(0, 201, 320, 39, DISPLAY_NAVY);
-  strcpy(b, " cw:");
-  int wpm = 1200/cwSpeed;    
-  itoa(wpm,c, 10);
-  strcat(b, c);
-  strcat(b, "wpm, ");
+  int wpm = 1200 / cwSpeed;
+  itoa(wpm, b, 10);
+  strcat(b, "wpm,");
   itoa(sideTone, c, 10);
   strcat(b, c);
   strcat(b, "hz");
-  displayRawText(b, 0, 210, DISPLAY_CYAN, DISPLAY_NAVY);  
+  displayRawText(b, 0, 210, DISPLAY_CYAN, DISPLAY_NAVY);
 }
 
 
@@ -427,6 +425,8 @@ void drawTx(){
 }
 void drawStatusbar(){
   drawCWStatus();
+  /* drawCallsign() paints right-aligned text over the NAVY fill done above — no extra refresh. */
+  drawCallsign();
 }
 
 void guiUpdate(){
