@@ -13,6 +13,8 @@ This is released under GPL v3 license.
 
 ## Bugs Fixed
 
+<small>
+
 | # | PR | Description | Fix |
 |---|-----|-------------|-----|
 | 1 | [PR #3](https://github.com/techiesinha/ubitx-v6-vu3ixc/pull/3) | **VFO frequency box border erasure** — Switching to RIT, WPM, TON or entering a frequency via touch erased the bottom border of the active VFO frequency box. The VFO box height was 36 px, whose bottom fell exactly on the row those dialogs cleared. | Reduced VFO box height from 36 to 30 px, moving the bottom border above the cleared area. |
@@ -22,11 +24,18 @@ This is released under GPL v3 license.
 | 5 | [PR #8](https://github.com/techiesinha/ubitx-v6-vu3ixc/pull/8) | **Stray blue rectangle appears during button navigation** — Rotating the encoder after a short press drew a blue focus rectangle at a garbage screen position. Two root causes: `drawFocus()` was passed the raw encoder step counter instead of the button index, and `prevButton` was left uninitialized so the first erase call targeted a random position. | Fixed `drawFocus(select, …)` → `drawFocus(select/10, …)` and initialised `prevButton = 0` in `doCommands()`. |
 | 6 | [PR #11](https://github.com/techiesinha/ubitx-v6-vu3ixc/pull/11) | **`setCwSpeed()` declared `int` with no return statement** — The function had return type `int` but no `return` statement, which is undefined behaviour in C++. No visible symptom on the radio as the return value was never used by the caller. | Changed return type from `int` to `void`. |
 | 7 | [PR #12](https://github.com/techiesinha/ubitx-v6-vu3ixc/pull/12) | **`vfoReset()` uses assignment instead of comparison** — `if (vfoActive = VFO_A)` assigned `VFO_A` (16) to `vfoActive` on every call, making the condition always true and the `else` branch unreachable. The active VFO was also silently corrupted. | Changed `=` to `==`. |
+| 8 | [PR #13](https://github.com/techiesinha/ubitx-v6-vu3ixc/pull/13) | **Display fill rectangles exceed screen bounds** — `drawCWStatus()` and `displayRIT()` both passed `w=320` to `displayFillrect`, writing to x=320 which is beyond the valid screen width of 0–319. `drawCWStatus()` also passed `h=39`, writing to y=240 beyond the valid screen height of 0–239. | Corrected `drawCWStatus()` to `(319, 38)` and `displayRIT()` to `(319, 30)`. |
+
+</small>
 
 ---
 
 ## New Features
 
+<small>
+
 | # | PR | Feature | Description |
 |---|-----|---------|-------------|
 | 1 | [PR #7](https://github.com/techiesinha/ubitx-v6-vu3ixc/pull/7) | **Operator callsign entry and persistent status bar display** | Adds a 6-character operator callsign entered via a new "Callsign..." item in the Setup menu, stored in EEPROM (addresses 360–365), and displayed right-aligned in the bottom status bar. The encoder cycles through space, A–Z and 0–9 for each character; a short press advances to the next position (saving on the last); a long press (≥ 500 ms) cancels without saving. If no callsign is set (all spaces), the firmware version is shown instead. The callsign is redrawn as part of the existing status bar refresh — no additional screen updates introduced. Also resolves the pre-existing issue where the firmware version text was permanently erased by any `drawStatusbar()` call. |
+
+</small>
