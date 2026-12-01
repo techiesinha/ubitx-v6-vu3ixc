@@ -23,6 +23,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for branch naming, PR process, and commit
 |---|-----|-------------|--------|
 | 1 | [PR #33](https://github.com/techiesinha/ubitx-v6-vu3ixc/pull/33) | **Centralise UI strings in `locale_en.h`** — All user-visible string literals moved to `#define` macros (`BTN_*`, `KEY_*`, `MNU_*`, `STR_*`). Three variants of the save-instruction string unified to one. Trailing `...` removed from six setup-menu items. Cross-file `" KHz"` merge guaranteed. | 78 bytes flash · 78 bytes SRAM |
 | 2 | [PR #35](https://github.com/techiesinha/ubitx-v6-vu3ixc/pull/35) | **Trim unused font glyphs** — The embedded font included 12 unused control-character glyphs (0x14–0x1F) and the DEL glyph (0x7F). None are printable or used anywhere in the firmware. | 480 bytes flash |
+| 3 | [PR #XX](https://github.com/techiesinha/ubitx-v6-vu3ixc/pull/XX) | **Shrink oversized globals** — Six globals narrowed to their minimum type (`cwMode`, `cwDelayTime`, `splitOn`, `cwAdcSTFrom/To/BothFrom`, `sideTone`). Three dead globals deleted (`dbgCount`, `skipTimeCount`, `enc_prev_state`). All type changes are EEPROM-safe on little-endian AVR. | 16 bytes SRAM |
 
 </small>
 
