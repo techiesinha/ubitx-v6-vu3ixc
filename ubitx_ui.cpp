@@ -566,7 +566,7 @@ void splitToggle(struct Button *b){
 
 void vfoReset(){
   Button b;
-  if (vfoActive = VFO_A)
+  if (vfoActive == VFO_A)
     vfoB = vfoA;
   else
     vfoA = vfoB;
