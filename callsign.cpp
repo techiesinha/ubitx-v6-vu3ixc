@@ -8,6 +8,7 @@
 #include <EEPROM.h>
 #include "ubitx.h"     /* active_delay, btnDown, enc_read, menuOn, c[] */
 #include "nano_gui.h"  /* displayText, displayRawText, displayTextExtent, displayDialog */
+#include "locale_en.h"
 
 /* ---- Global callsign buffer -------------------------------------------- */
 
@@ -103,7 +104,7 @@ void setupCallsign(void) {
   memcpy(workingCallsign, myCallsign, CALLSIGN_LENGTH);
   workingCallsign[CALLSIGN_LENGTH] = '\0';
 
-  displayDialog("Set Callsign", "Press=Next Hold=Exit");
+  displayDialog(STR_DLG_SET_CALLSIGN, STR_INSTR_CALLSIGN);
   drawCallsignBoxes(workingCallsign, cursorPosition);
 
   /* Consume the button press that opened this dialog before entering the loop. */

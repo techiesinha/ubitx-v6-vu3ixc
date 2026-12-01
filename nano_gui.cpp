@@ -2,6 +2,7 @@
 #include <EEPROM.h>
 #include "ubitx.h"
 #include "nano_gui.h"
+#include "locale_en.h"
 
 //#include "Adafruit_GFX.h"
 //#include <XPT2046_Touchscreen.h>
@@ -487,7 +488,7 @@ void setupTouch(){
   int x1, y1, x2, y2, x3, y3, x4, y4;
   
   displayClear(DISPLAY_BLACK);
-  displayText("Click on the cross", 20,100, 200, 50, DISPLAY_WHITE, DISPLAY_BLACK, DISPLAY_BLACK);
+  displayText(STR_TOUCH_CALIB, 20,100, 200, 50, DISPLAY_WHITE, DISPLAY_BLACK, DISPLAY_BLACK);
 
   // TOP-LEFT
   displayHline(10,20,20,DISPLAY_WHITE);

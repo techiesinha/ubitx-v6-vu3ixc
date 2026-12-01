@@ -140,19 +140,20 @@ extern int count;          //to generally count ticks, loops, etc
 
 extern char ritOn;
 extern char vfoActive;
-extern unsigned long vfoA, vfoB, sideTone, usbCarrier;
+extern unsigned long vfoA, vfoB, usbCarrier;
+extern uint16_t sideTone;
 extern char isUsbVfoA, isUsbVfoB;
 extern unsigned long frequency, ritRxFrequency, ritTxFrequency;  //frequency is the current frequency on the dial
 extern unsigned long firstIF;
 
 // if cwMode is flipped on, the rx frequency is tuned down by sidetone hz instead of being zerobeat
-extern int cwMode;
+extern uint8_t cwMode;
 
 
 //these are variables that control the keyer behaviour
 extern int cwSpeed; //this is actuall the dot period in milliseconds
 extern int32_t calibration;
-extern int cwDelayTime;
+extern uint8_t cwDelayTime;
 extern bool Iambic_Key;
 
 #define IAMBICB 0x10 // 0 for Iambic A, 1 for Iambic B
@@ -166,13 +167,12 @@ extern unsigned char doingCAT;
  */
 extern boolean txCAT;        //turned on if the transmitting due to a CAT command
 extern char inTx;                //it is set to 1 if in transmit mode (whatever the reason : cw, ptt or cat)
-extern int splitOn;             //working split, uses VFO B as the transmit frequency
+extern uint8_t splitOn;         //working split, uses VFO B as the transmit frequency
 extern char keyDown;             //in cw mode, denotes the carrier is being transmitted
 extern char isUSB;               //upper sideband was selected, this is reset to the default for the 
                               //frequency when it crosses the frequency border of 10 MHz
 extern byte menuOn;              //set to 1 when the menu is being displayed, if a menu item sets it to zero, the menu is exited
 extern unsigned long cwTimeout;  //milliseconds to go before the cw transmit line is released and the radio goes back to rx mode
-extern unsigned long dbgCount;   //not used now
 extern unsigned char txFilter ;   //which of the four transmit filters are in use
 extern boolean modeCalibrate;//this mode of menus shows extended menus to calibrate the oscillators and choose the proper
                               //beat frequency
