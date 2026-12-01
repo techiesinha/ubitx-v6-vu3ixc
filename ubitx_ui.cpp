@@ -278,7 +278,7 @@ void btnDraw(struct Button *b){
 
 
 void displayRIT(){
-  displayFillrect(0,41,320,30, DISPLAY_NAVY);
+  displayFillrect(0,41,319,30, DISPLAY_NAVY);
   if (ritOn){
     strcpy(c, "TX:");
     formatFreq(ritTxFrequency, c+3);
@@ -406,7 +406,7 @@ void enterFreq(){
 }
 
 void drawCWStatus(){
-  displayFillrect(0, 201, 320, 39, DISPLAY_NAVY);
+  displayFillrect(0, 201, 319, 38, DISPLAY_NAVY);
   int wpm = 1200 / cwSpeed;
   itoa(wpm, b, 10);
   strcat(b, "wpm,");
