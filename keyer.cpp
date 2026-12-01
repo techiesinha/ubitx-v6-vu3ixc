@@ -28,9 +28,9 @@
  */
 
  //CW ADC Range
-int cwAdcSTFrom = 0;
-int cwAdcSTTo = 50;
-int cwAdcBothFrom = 51;
+uint8_t cwAdcSTFrom = 0;
+uint8_t cwAdcSTTo = 50;
+uint8_t cwAdcBothFrom = 51;
 int cwAdcBothTo = 300;
 int cwAdcDotFrom = 301;
 int cwAdcDotTo = 600;

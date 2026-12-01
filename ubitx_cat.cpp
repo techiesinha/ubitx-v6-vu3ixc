@@ -35,8 +35,6 @@ static byte useOpenRadioControl = 0;
 
 #define ACK 0
 
-unsigned int skipTimeCount = 0;
-
 byte setHighNibble(byte b,byte v) {
   // Clear the high nibble
   b &= 0x0f;

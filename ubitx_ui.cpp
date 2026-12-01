@@ -469,7 +469,7 @@ void updateDisplay() {
    displayVFO(vfoActive);    
 }
 
-int enc_prev_state = 3;
+int enc_prev_state = 3; // used by the commented-out polling enc_read() below
 
 /**
  * The A7 And A6 are purely analog lines on the Arduino Nano
