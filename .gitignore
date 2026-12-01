@@ -1,2 +1,5 @@
 .env
 secrets.h
+
+# Local bug screenshots — not part of the firmware repo
+bug-screens/

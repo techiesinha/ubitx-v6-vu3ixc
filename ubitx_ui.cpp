@@ -808,7 +808,7 @@ void drawFocus(int ibtn, int color){
 }
 
 void doCommands(){
-  int select=0, i, prevButton, btnState;
+  int select=0, i, prevButton=0, btnState;
 
   //wait for the button to be raised up
   while(btnDown())
@@ -828,7 +828,7 @@ void doCommands(){
       doCommand(&b);
 
       //unfocus the buttons
-      drawFocus(select, DISPLAY_BLUE);
+      drawFocus(select/10, DISPLAY_BLUE);
       if (vfoActive == VFO_A)
         drawFocus(0, DISPLAY_WHITE);
       else
