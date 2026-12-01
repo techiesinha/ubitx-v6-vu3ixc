@@ -45,7 +45,7 @@ const struct Button btn_set[MAX_BUTTONS] PROGMEM = {
   {256, 160, 60, 36, "FRQ", "F"},
 };
 
-#define MAX_KEYS 17
+#define MAX_KEYS 15
 const struct Button keypad[MAX_KEYS] PROGMEM = {   
   {0, 80, 60, 36,  "1", "1"},
   {64, 80, 60, 36, "2", "2"},
