@@ -14,6 +14,9 @@
 /** Defined here; declared extern in callsign.h. */
 char myCallsign[CALLSIGN_LENGTH + 1];
 
+int callsignTouchX = 0;
+int callsignTouchW = 0;
+
 /* ---- Internal constants ------------------------------------------------- */
 
 /** Characters the user can cycle through for each callsign position.
@@ -80,8 +83,16 @@ void drawCallsign(void) {
   int textWidth = displayTextExtent(textToDisplay);
   int textX     = CALLSIGN_DISPLAY_RIGHT_X - textWidth;
 
+  /* Store touch target (left edge and width of the 2 px border around the text). */
+  callsignTouchX = textX - 2;
+  callsignTouchW = textWidth + 4;
+
   /* Background NAVY matches the fill done by drawCWStatus() — no extra screen refresh. */
   displayRawText(textToDisplay, textX, 210, DISPLAY_LIGHTGREY, DISPLAY_NAVY);
+
+  /* Border makes the callsign visually tappable. Only shown when a PIN is set. */
+  if (lockPinSet)
+    displayRect(callsignTouchX, 209, callsignTouchW, 20, DISPLAY_LIGHTGREY);
 }
 
 void setupCallsign(void) {

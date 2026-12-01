@@ -62,6 +62,14 @@
  */
 extern char myCallsign[CALLSIGN_LENGTH + 1];
 
+/**
+ * Left x pixel and width of the callsign touch target (including 2 px border).
+ * Set by drawCallsign() each time it draws. Used by checkTouch() to detect a
+ * tap that triggers lockRadio(). Both are 0 until drawCallsign() is first called.
+ */
+extern int callsignTouchX;
+extern int callsignTouchW;
+
 /* ---- Public functions -------------------------------------------------- */
 
 /**

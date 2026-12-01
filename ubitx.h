@@ -109,6 +109,7 @@ extern int count;          //to generally count ticks, loops, etc
 /** Firmware version shown in the status bar when no callsign is set. */
 #define FIRMWARE_VERSION "v6.2"
 #include "callsign.h"
+#include "lock.h"
 
 /**
  * The uBITX is an upconnversion transceiver. The first IF is at 45 MHz.

@@ -405,8 +405,10 @@ void setFrequency(unsigned long f){
  */
  
 void startTx(byte txMode){
-  unsigned long tx_freq = 0;  
-    
+  if (lockOn) return;
+
+  unsigned long tx_freq = 0;
+
   digitalWrite(TX_RX, 1);
   inTx = 1;
   
@@ -755,6 +757,7 @@ void initSettings(){
   }
 
   initCallsign();
+  initLock();
 }
 
 void initPorts(){
@@ -812,7 +815,12 @@ void setup()
     setFrequency(7100000l);
     setupBFO();
   }
-  guiUpdate();  /* calls drawStatusbar() -> drawCallsign(), which shows callsign or FIRMWARE_VERSION */
+  /* If locked at boot, go directly to the lock screen — skip the normal screen
+   * flash that would otherwise appear before loop() triggers runLockScreen(). */
+  if (lockOn)
+    runLockScreen();
+  else
+    guiUpdate();  /* calls drawStatusbar() -> drawCallsign(), which shows callsign or FIRMWARE_VERSION */
 }
 
 
@@ -823,7 +831,7 @@ void setup()
 byte flasher = 0;
 boolean wastouched = false;
 
-void loop(){ 
+void loop(){
 
   if (cwMode)
     cwKeyer(); 

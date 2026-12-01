@@ -786,10 +786,17 @@ void  checkTouch(){
     int x2 = b.x + b.w;
     int y2 = b.y + b.h;
 
-    if (b.x < ts_point.x && ts_point.x < x2 && 
+    if (b.x < ts_point.x && ts_point.x < x2 &&
       b.y < ts_point.y && ts_point.y < y2)
           doCommand(&b);
   }
+
+  /* Callsign label acts as a quick-lock trigger when a PIN has been set. */
+  if (lockPinSet && callsignTouchW > 0 &&
+      ts_point.x > callsignTouchX &&
+      ts_point.x < callsignTouchX + callsignTouchW &&
+      ts_point.y > 201 && ts_point.y < 239)
+    lockRadio();
 }
 
 //returns true if the button is pressed

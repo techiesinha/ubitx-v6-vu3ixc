@@ -7,13 +7,13 @@
 /* ---- Setup menu layout constants ---------------------------------------- */
 
 /** Vertical distance in pixels between the tops of consecutive menu items. */
-#define SETUP_MENU_ITEM_SPACING   27
+#define SETUP_MENU_ITEM_SPACING   24
 
 /** Y pixel of the first menu item's text (puck top = this - 1). */
 #define SETUP_MENU_FIRST_ITEM_Y   50
 
 /** Height of the selection puck rectangle in pixels. */
-#define SETUP_MENU_PUCK_HEIGHT    25
+#define SETUP_MENU_PUCK_HEIGHT    22
 
 /** Left x pixel of the selection puck rectangle. */
 #define SETUP_MENU_PUCK_LEFT_X    15
@@ -25,7 +25,7 @@
 #define SETUP_MENU_TEXT_LEFT_X    30
 
 /** Total number of items in the setup menu (including Exit). */
-#define SETUP_MENU_ITEM_COUNT      7
+#define SETUP_MENU_ITEM_COUNT      8
 
 /** Encoder step count per menu item — select/SETUP_MENU_STEPS_PER_ITEM gives item index. */
 #define SETUP_MENU_STEPS_PER_ITEM 10
@@ -246,7 +246,7 @@ void drawSetupMenu(){
   displayClear(DISPLAY_BLACK);
 
   displayText("Setup", 10, 10, 300, 35, DISPLAY_WHITE, DISPLAY_NAVY, DISPLAY_WHITE);
-  /* Frame height 229: bottom border at y=239 (last valid row). Fits 7 items at 27px spacing. */
+  /* Frame height 229: bottom border at y=239 (last valid row). Fits 8 items at 24px spacing. */
   displayRect(10, 10, 300, 229, DISPLAY_WHITE);
 
   displayRawText("Set Freq...",     SETUP_MENU_TEXT_LEFT_X, SETUP_MENU_FIRST_ITEM_Y + 0 * SETUP_MENU_ITEM_SPACING, DISPLAY_WHITE, DISPLAY_NAVY);
@@ -255,7 +255,8 @@ void drawSetupMenu(){
   displayRawText("CW Keyer...",     SETUP_MENU_TEXT_LEFT_X, SETUP_MENU_FIRST_ITEM_Y + 3 * SETUP_MENU_ITEM_SPACING, DISPLAY_WHITE, DISPLAY_NAVY);
   displayRawText("Touch Screen...", SETUP_MENU_TEXT_LEFT_X, SETUP_MENU_FIRST_ITEM_Y + 4 * SETUP_MENU_ITEM_SPACING, DISPLAY_WHITE, DISPLAY_NAVY);
   displayRawText("Callsign...",     SETUP_MENU_TEXT_LEFT_X, SETUP_MENU_FIRST_ITEM_Y + 5 * SETUP_MENU_ITEM_SPACING, DISPLAY_WHITE, DISPLAY_NAVY);
-  displayRawText("Exit",            SETUP_MENU_TEXT_LEFT_X, SETUP_MENU_FIRST_ITEM_Y + 6 * SETUP_MENU_ITEM_SPACING, DISPLAY_WHITE, DISPLAY_NAVY);
+  displayRawText("Lock PIN...",     SETUP_MENU_TEXT_LEFT_X, SETUP_MENU_FIRST_ITEM_Y + 6 * SETUP_MENU_ITEM_SPACING, DISPLAY_WHITE, DISPLAY_NAVY);
+  displayRawText("Exit",            SETUP_MENU_TEXT_LEFT_X, SETUP_MENU_FIRST_ITEM_Y + 7 * SETUP_MENU_ITEM_SPACING, DISPLAY_WHITE, DISPLAY_NAVY);
 }
 
 static int prevPuck = -1;
@@ -317,6 +318,8 @@ void doSetup2(){
       setupTouch();
     else if (select < 60)
       setupCallsign();
+    else if (select < 70)
+      setupLockPin();
     else
       break; //exit setup was chosen
       //setupExit();

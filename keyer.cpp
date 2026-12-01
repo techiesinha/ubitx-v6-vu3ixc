@@ -160,6 +160,7 @@ char update_PaddleLatch(byte isUpdateKeyState) {
 // modified by KD8CEC
 ******************************************************************************/
 void cwKeyer(void){
+  if (lockOn) return;
   lastPaddle = 0;
   bool continue_loop = true;
   unsigned tmpKeyControl = 0;
