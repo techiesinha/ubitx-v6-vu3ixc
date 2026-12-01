@@ -753,7 +753,8 @@ void initSettings(){
     Iambic_Key = true;
     keyerControl |= IAMBICB;
   }
-  
+
+  initCallsign();
 }
 
 void initPorts(){
@@ -811,8 +812,7 @@ void setup()
     setFrequency(7100000l);
     setupBFO();
   }
-  guiUpdate();
-  displayRawText("v6.1", 270, 210, DISPLAY_LIGHTGREY, DISPLAY_NAVY);
+  guiUpdate();  /* calls drawStatusbar() -> drawCallsign(), which shows callsign or FIRMWARE_VERSION */
 }
 
 

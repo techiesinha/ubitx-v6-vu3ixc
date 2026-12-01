@@ -106,6 +106,10 @@ extern int count;          //to generally count ticks, loops, etc
 // handkey, iambic a, iambic b : 0,1,2f
 #define CW_KEY_TYPE 358
 
+/** Firmware version shown in the status bar when no callsign is set. */
+#define FIRMWARE_VERSION "v6.1"
+#include "callsign.h"
+
 /**
  * The uBITX is an upconnversion transceiver. The first IF is at 45 MHz.
  * The first IF frequency is not exactly at 45 Mhz but about 5 khz lower,

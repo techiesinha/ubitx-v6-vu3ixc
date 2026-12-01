@@ -1,8 +1,34 @@
 #include <Arduino.h>
 #include <EEPROM.h>
 #include "morse.h"
-#include "ubitx.h"
+#include "ubitx.h"    /* includes callsign.h, declares setupCallsign() */
 #include "nano_gui.h"
+
+/* ---- Setup menu layout constants ---------------------------------------- */
+
+/** Vertical distance in pixels between the tops of consecutive menu items. */
+#define SETUP_MENU_ITEM_SPACING   27
+
+/** Y pixel of the first menu item's text (puck top = this - 1). */
+#define SETUP_MENU_FIRST_ITEM_Y   50
+
+/** Height of the selection puck rectangle in pixels. */
+#define SETUP_MENU_PUCK_HEIGHT    25
+
+/** Left x pixel of the selection puck rectangle. */
+#define SETUP_MENU_PUCK_LEFT_X    15
+
+/** Width of the selection puck rectangle in pixels. */
+#define SETUP_MENU_PUCK_WIDTH    290
+
+/** Left x pixel of menu item text. */
+#define SETUP_MENU_TEXT_LEFT_X    30
+
+/** Total number of items in the setup menu (including Exit). */
+#define SETUP_MENU_ITEM_COUNT      7
+
+/** Encoder step count per menu item — select/SETUP_MENU_STEPS_PER_ITEM gives item index. */
+#define SETUP_MENU_STEPS_PER_ITEM 10
 
 /** Menus
  *  The Radio menus are accessed by tapping on the function button. 
@@ -218,25 +244,28 @@ void setupKeyer(){
 
 void drawSetupMenu(){
   displayClear(DISPLAY_BLACK);
- 
-  displayText("Setup", 10, 10, 300, 35, DISPLAY_WHITE, DISPLAY_NAVY, DISPLAY_WHITE); 
-  displayRect(10,10,300,220, DISPLAY_WHITE);
-  
-  displayRawText("Set Freq...", 30, 50, DISPLAY_WHITE, DISPLAY_NAVY);       
-  displayRawText("Set BFO...", 30, 80, DISPLAY_WHITE, DISPLAY_NAVY);       
-  displayRawText("CW Delay...", 30, 110, DISPLAY_WHITE, DISPLAY_NAVY);       
-  displayRawText("CW Keyer...", 30, 140, DISPLAY_WHITE, DISPLAY_NAVY);       
-  displayRawText("Touch Screen...", 30, 170, DISPLAY_WHITE, DISPLAY_NAVY);       
-  displayRawText("Exit", 30, 200, DISPLAY_WHITE, DISPLAY_NAVY);       
+
+  displayText("Setup", 10, 10, 300, 35, DISPLAY_WHITE, DISPLAY_NAVY, DISPLAY_WHITE);
+  /* Frame height 229: bottom border at y=239 (last valid row). Fits 7 items at 27px spacing. */
+  displayRect(10, 10, 300, 229, DISPLAY_WHITE);
+
+  displayRawText("Set Freq...",     SETUP_MENU_TEXT_LEFT_X, SETUP_MENU_FIRST_ITEM_Y + 0 * SETUP_MENU_ITEM_SPACING, DISPLAY_WHITE, DISPLAY_NAVY);
+  displayRawText("Set BFO...",      SETUP_MENU_TEXT_LEFT_X, SETUP_MENU_FIRST_ITEM_Y + 1 * SETUP_MENU_ITEM_SPACING, DISPLAY_WHITE, DISPLAY_NAVY);
+  displayRawText("CW Delay...",     SETUP_MENU_TEXT_LEFT_X, SETUP_MENU_FIRST_ITEM_Y + 2 * SETUP_MENU_ITEM_SPACING, DISPLAY_WHITE, DISPLAY_NAVY);
+  displayRawText("CW Keyer...",     SETUP_MENU_TEXT_LEFT_X, SETUP_MENU_FIRST_ITEM_Y + 3 * SETUP_MENU_ITEM_SPACING, DISPLAY_WHITE, DISPLAY_NAVY);
+  displayRawText("Touch Screen...", SETUP_MENU_TEXT_LEFT_X, SETUP_MENU_FIRST_ITEM_Y + 4 * SETUP_MENU_ITEM_SPACING, DISPLAY_WHITE, DISPLAY_NAVY);
+  displayRawText("Callsign...",     SETUP_MENU_TEXT_LEFT_X, SETUP_MENU_FIRST_ITEM_Y + 5 * SETUP_MENU_ITEM_SPACING, DISPLAY_WHITE, DISPLAY_NAVY);
+  displayRawText("Exit",            SETUP_MENU_TEXT_LEFT_X, SETUP_MENU_FIRST_ITEM_Y + 6 * SETUP_MENU_ITEM_SPACING, DISPLAY_WHITE, DISPLAY_NAVY);
 }
 
 static int prevPuck = -1;
-void movePuck(int i){
+void movePuck(int itemIndex){
   if (prevPuck >= 0)
-    displayRect(15, 49 + (prevPuck * 30), 290, 25, DISPLAY_NAVY);
-  displayRect(15, 49 + (i * 30), 290, 25, DISPLAY_WHITE);
-  prevPuck = i;
-  
+    displayRect(SETUP_MENU_PUCK_LEFT_X, SETUP_MENU_FIRST_ITEM_Y - 1 + prevPuck  * SETUP_MENU_ITEM_SPACING,
+                SETUP_MENU_PUCK_WIDTH, SETUP_MENU_PUCK_HEIGHT, DISPLAY_NAVY);
+  displayRect(SETUP_MENU_PUCK_LEFT_X,  SETUP_MENU_FIRST_ITEM_Y - 1 + itemIndex * SETUP_MENU_ITEM_SPACING,
+              SETUP_MENU_PUCK_WIDTH, SETUP_MENU_PUCK_HEIGHT, DISPLAY_WHITE);
+  prevPuck = itemIndex;
 }
 
 void doSetup2(){
@@ -256,13 +285,13 @@ void doSetup2(){
     i = enc_read();
 
     if (i > 0){
-      if (select + i < 60)
+      if (select + i < SETUP_MENU_ITEM_COUNT * SETUP_MENU_STEPS_PER_ITEM)
         select += i;
-        movePuck(select/10);
+        movePuck(select / SETUP_MENU_STEPS_PER_ITEM);
     }
     if (i < 0 && select - i >= 0){
       select += i;      //caught ya, i is already -ve here, so you add it
-      movePuck(select/10);
+      movePuck(select / SETUP_MENU_STEPS_PER_ITEM);
     }
 
     if (!btnDown()){
@@ -275,17 +304,19 @@ void doSetup2(){
       active_delay(50);
     }
     active_delay(300);
-    
+
     if (select < 10)
-     setupFreq();
-    else if (select < 20 )
-      setupBFO(); 
-    else if (select < 30 )
-      setupCwDelay(); 
+      setupFreq();
+    else if (select < 20)
+      setupBFO();
+    else if (select < 30)
+      setupCwDelay();
     else if (select < 40)
-        setupKeyer();
+      setupKeyer();
     else if (select < 50)
-        setupTouch();
+      setupTouch();
+    else if (select < 60)
+      setupCallsign();
     else
       break; //exit setup was chosen
       //setupExit();
