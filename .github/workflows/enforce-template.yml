@@ -21,6 +21,8 @@ jobs:
             let templatePath;
             if (branch.startsWith('feature-')) {
               templatePath = '.github/PULL_REQUEST_TEMPLATE/feature.md';
+            } else if (branch.startsWith('chore-')) {
+              templatePath = '.github/PULL_REQUEST_TEMPLATE/chore.md';
             } else {
               templatePath = '.github/pull_request_template.md';
             }

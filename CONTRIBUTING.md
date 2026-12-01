@@ -30,6 +30,7 @@ PRs from branches that do not follow this convention will fail the branch name c
 6. Use the correct PR template — fill in every section:
    - Bug fix → use the default template
    - New feature → select `PULL_REQUEST_TEMPLATE/feature.md`
+   - Chore → select `PULL_REQUEST_TEMPLATE/chore.md`
 7. Fill in every section — do not leave any `<!-- -->` placeholder comments in the body
 8. PR title must match the branch prefix:
    - `Bug: ...` for `bug-` branches
