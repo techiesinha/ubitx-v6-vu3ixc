@@ -31,9 +31,11 @@ jobs:
               labels: [label]
             });
 
-            await github.rest.issues.createComment({
+            // Append Fixes #N to the PR body so GitHub auto-closes the issue on merge
+            const updatedBody = (pr.body || '') + `\n\nFixes #${issue.data.number}`;
+            await github.rest.pulls.update({
               owner: context.repo.owner,
               repo: context.repo.repo,
-              issue_number: pr.number,
-              body: `Fixes #${issue.data.number}`
+              pull_number: pr.number,
+              body: updatedBody
             });
