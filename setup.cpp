@@ -3,6 +3,7 @@
 #include "morse.h"
 #include "ubitx.h"    /* includes callsign.h, declares setupCallsign() */
 #include "nano_gui.h"
+#include "locale_en.h"
 
 /* ---- Setup menu layout constants ---------------------------------------- */
 
@@ -55,19 +56,19 @@ void setupFreq(){
   int knob = 0;
   int32_t prev_calibration;
 
-  displayDialog("Set Frequency", "Push TUNE to Save"); 
+  displayDialog(STR_DLG_SET_FREQ, STR_INSTR_TUNE_SAVE);
 
   //round off the the nearest khz
   frequency = (frequency/1000l)* 1000l;
   setFrequency(frequency);
   
-  displayRawText("You should have a", 20, 50, DISPLAY_CYAN, DISPLAY_NAVY);
-  displayRawText("signal exactly at ", 20, 75, DISPLAY_CYAN, DISPLAY_NAVY);
+  displayRawText(STR_HAVE_SIGNAL, 20, 50, DISPLAY_CYAN, DISPLAY_NAVY);
+  displayRawText(STR_SIGNAL_AT, 20, 75, DISPLAY_CYAN, DISPLAY_NAVY);
   ltoa(frequency/1000l, c, 10);
-  strcat(c, " KHz");
+  strcat(c, STR_KHZ);
   displayRawText(c, 20, 100, DISPLAY_CYAN, DISPLAY_NAVY);
 
-  displayRawText("Rotate to zerobeat", 20, 180, DISPLAY_CYAN, DISPLAY_NAVY);
+  displayRawText(STR_ROTATE_ZBEAT, 20, 180, DISPLAY_CYAN, DISPLAY_NAVY);
   //keep clear of any previous button press
   while (btnDown())
     active_delay(100);
@@ -118,7 +119,7 @@ void setupBFO(){
    
   prevCarrier = usbCarrier;
 
-  displayDialog("Set BFO", "Press TUNE to Save"); 
+  displayDialog(MNU_SET_BFO, STR_INSTR_TUNE_SAVE);
   
   usbCarrier = 11053000l;
   si5351bx_setfreq(0, usbCarrier);
@@ -150,13 +151,13 @@ void setupCwDelay(){
   int knob = 0;
   int prev_cw_delay;
 
-  displayDialog("Set CW T/R Delay", "Press tune to Save"); 
+  displayDialog(STR_DLG_SET_CW_DELAY, STR_INSTR_TUNE_SAVE);
 
   active_delay(500);
   prev_cw_delay = cwDelayTime;
 
   itoa(10 * (int)cwDelayTime, b, 10);
-  strcat(b, " msec");
+  strcat(b, STR_MSEC);
   displayText(b, 100, 100, 120, 26, DISPLAY_CYAN, DISPLAY_BLACK, DISPLAY_BLACK);
 
   while (!btnDown()){
@@ -170,7 +171,7 @@ void setupCwDelay(){
       continue; //don't update the frequency or the display
 
     itoa(10 * (int)cwDelayTime, b, 10);
-    strcat(b, " msec");
+    strcat(b, STR_MSEC);
     displayText(b, 100, 100, 120, 26, DISPLAY_CYAN, DISPLAY_BLACK, DISPLAY_BLACK);
       
   }
@@ -187,14 +188,14 @@ void setupCwDelay(){
 void setupKeyer(){
   int tmp_key, knob;
   
-  displayDialog("Set CW Keyer", "Press tune to Save"); 
+  displayDialog(STR_DLG_SET_CW_KEYER, STR_INSTR_TUNE_SAVE);
  
   if (!Iambic_Key)
-    displayText("< Hand Key >", 100, 100, 120, 26, DISPLAY_CYAN, DISPLAY_BLACK, DISPLAY_BLACK);
+    displayText(STR_HAND_KEY, 100, 100, 120, 26, DISPLAY_CYAN, DISPLAY_BLACK, DISPLAY_BLACK);
   else if (keyerControl & IAMBICB)
-    displayText("< Iambic A >", 100, 100, 120, 26, DISPLAY_CYAN, DISPLAY_BLACK, DISPLAY_BLACK);
+    displayText(STR_IAMBIC_A, 100, 100, 120, 26, DISPLAY_CYAN, DISPLAY_BLACK, DISPLAY_BLACK);
   else 
-    displayText("< Iambic B >", 100, 100, 120, 26, DISPLAY_CYAN, DISPLAY_BLACK, DISPLAY_BLACK);
+    displayText(STR_IAMBIC_B, 100, 100, 120, 26, DISPLAY_CYAN, DISPLAY_BLACK, DISPLAY_BLACK);
 
   if (!Iambic_Key)
     tmp_key = 0; //hand key
@@ -218,11 +219,11 @@ void setupKeyer(){
       tmp_key = 0;
 
     if (tmp_key == 0)
-      displayText("< Hand Key >", 100, 100, 120, 26, DISPLAY_CYAN, DISPLAY_BLACK, DISPLAY_BLACK);
+      displayText(STR_HAND_KEY, 100, 100, 120, 26, DISPLAY_CYAN, DISPLAY_BLACK, DISPLAY_BLACK);
     else if (tmp_key == 1)
-      displayText("< Iambic A >", 100, 100, 120, 26, DISPLAY_CYAN, DISPLAY_BLACK, DISPLAY_BLACK);
+      displayText(STR_IAMBIC_A, 100, 100, 120, 26, DISPLAY_CYAN, DISPLAY_BLACK, DISPLAY_BLACK);
     else if (tmp_key == 2)
-      displayText("< Iambic B >", 100, 100, 120, 26, DISPLAY_CYAN, DISPLAY_BLACK, DISPLAY_BLACK);
+      displayText(STR_IAMBIC_B, 100, 100, 120, 26, DISPLAY_CYAN, DISPLAY_BLACK, DISPLAY_BLACK);
   }
 
   active_delay(500);
@@ -245,17 +246,17 @@ void setupKeyer(){
 void drawSetupMenu(){
   displayClear(DISPLAY_BLACK);
 
-  displayText("Setup", 10, 10, 300, 35, DISPLAY_WHITE, DISPLAY_NAVY, DISPLAY_WHITE);
+  displayText(MNU_SETUP, 10, 10, 300, 35, DISPLAY_WHITE, DISPLAY_NAVY, DISPLAY_WHITE);
   /* Frame height 229: bottom border at y=239 (last valid row). Fits 7 items at 27px spacing. */
   displayRect(10, 10, 300, 229, DISPLAY_WHITE);
 
-  displayRawText("Set Freq...",     SETUP_MENU_TEXT_LEFT_X, SETUP_MENU_FIRST_ITEM_Y + 0 * SETUP_MENU_ITEM_SPACING, DISPLAY_WHITE, DISPLAY_NAVY);
-  displayRawText("Set BFO...",      SETUP_MENU_TEXT_LEFT_X, SETUP_MENU_FIRST_ITEM_Y + 1 * SETUP_MENU_ITEM_SPACING, DISPLAY_WHITE, DISPLAY_NAVY);
-  displayRawText("CW Delay...",     SETUP_MENU_TEXT_LEFT_X, SETUP_MENU_FIRST_ITEM_Y + 2 * SETUP_MENU_ITEM_SPACING, DISPLAY_WHITE, DISPLAY_NAVY);
-  displayRawText("CW Keyer...",     SETUP_MENU_TEXT_LEFT_X, SETUP_MENU_FIRST_ITEM_Y + 3 * SETUP_MENU_ITEM_SPACING, DISPLAY_WHITE, DISPLAY_NAVY);
-  displayRawText("Touch Screen...", SETUP_MENU_TEXT_LEFT_X, SETUP_MENU_FIRST_ITEM_Y + 4 * SETUP_MENU_ITEM_SPACING, DISPLAY_WHITE, DISPLAY_NAVY);
-  displayRawText("Callsign...",     SETUP_MENU_TEXT_LEFT_X, SETUP_MENU_FIRST_ITEM_Y + 5 * SETUP_MENU_ITEM_SPACING, DISPLAY_WHITE, DISPLAY_NAVY);
-  displayRawText("Exit",            SETUP_MENU_TEXT_LEFT_X, SETUP_MENU_FIRST_ITEM_Y + 6 * SETUP_MENU_ITEM_SPACING, DISPLAY_WHITE, DISPLAY_NAVY);
+  displayRawText(MNU_SET_FREQ,  SETUP_MENU_TEXT_LEFT_X, SETUP_MENU_FIRST_ITEM_Y + 0 * SETUP_MENU_ITEM_SPACING, DISPLAY_WHITE, DISPLAY_NAVY);
+  displayRawText(MNU_SET_BFO,   SETUP_MENU_TEXT_LEFT_X, SETUP_MENU_FIRST_ITEM_Y + 1 * SETUP_MENU_ITEM_SPACING, DISPLAY_WHITE, DISPLAY_NAVY);
+  displayRawText(MNU_CW_DELAY,  SETUP_MENU_TEXT_LEFT_X, SETUP_MENU_FIRST_ITEM_Y + 2 * SETUP_MENU_ITEM_SPACING, DISPLAY_WHITE, DISPLAY_NAVY);
+  displayRawText(MNU_CW_KEYER,  SETUP_MENU_TEXT_LEFT_X, SETUP_MENU_FIRST_ITEM_Y + 3 * SETUP_MENU_ITEM_SPACING, DISPLAY_WHITE, DISPLAY_NAVY);
+  displayRawText(MNU_TOUCH,     SETUP_MENU_TEXT_LEFT_X, SETUP_MENU_FIRST_ITEM_Y + 4 * SETUP_MENU_ITEM_SPACING, DISPLAY_WHITE, DISPLAY_NAVY);
+  displayRawText(MNU_CALLSIGN,  SETUP_MENU_TEXT_LEFT_X, SETUP_MENU_FIRST_ITEM_Y + 5 * SETUP_MENU_ITEM_SPACING, DISPLAY_WHITE, DISPLAY_NAVY);
+  displayRawText(MNU_EXIT,      SETUP_MENU_TEXT_LEFT_X, SETUP_MENU_FIRST_ITEM_Y + 6 * SETUP_MENU_ITEM_SPACING, DISPLAY_WHITE, DISPLAY_NAVY);
 }
 
 static int prevPuck = -1;
