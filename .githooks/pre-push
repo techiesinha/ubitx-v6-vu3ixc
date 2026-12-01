@@ -1,13 +1,13 @@
 #!/bin/sh
+echo "[pre-push] Starting checks..."
 while read local_ref local_sha remote_ref remote_sha; do
-  # No direct push to main
   if [ "$remote_ref" = "refs/heads/main" ]; then
-    echo "Push to main blocked. Push a branch and open a PR."
+    echo "[pre-push] BLOCKED: cannot push directly to main. Push a branch and open a PR."
     exit 1
   fi
-  # All zeros = branch deletion, nothing to scan
   case "$local_sha" in *[!0]*) ;; *) continue ;; esac
   sh .githooks/secret-scan log --cc --pretty=format: \
     "$local_sha" --not --remotes || exit 1
 done
+echo "[pre-push] All checks passed."
 exit 0

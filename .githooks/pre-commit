@@ -1,7 +1,38 @@
 #!/bin/sh
-# No commits on main
+echo "[pre-commit] Starting checks..."
 if [ "$(git branch --show-current)" = "main" ]; then
-  echo "Commit blocked on main. Run: git switch -c branch-name"
+  echo "[pre-commit] BLOCKED: cannot commit on main. Run: git switch -c branch-name"
   exit 1
 fi
 sh .githooks/secret-scan diff --cached
+
+# cppcheck lint on staged .cpp and .h files
+staged=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '\.(cpp|h)$')
+if [ -n "$staged" ]; then
+  if command -v cppcheck > /dev/null 2>&1; then
+    echo "[cppcheck] Linting staged files..."
+    # shellcheck disable=SC2086
+    cppcheck --error-exitcode=1 --enable=warning,performance \
+      --inline-suppr \
+      --suppress=missingIncludeSystem \
+      --suppress=unusedFunction \
+      --suppress=blockingDelay:nano_gui.cpp \
+      --suppress=singleCharVariable:ubitx_ui.cpp \
+      --suppress=singleCharVariable:nano_gui.cpp \
+      --suppress=singleCharVariable:nano_gui.h \
+      --suppress=singleCharVariable:setup.cpp \
+      --suppress=singleCharVariable:ubitx.h \
+      -DPROGMEM= -DEEMEM= \
+      --rule-file=.cppcheck-rules/arduino-antipatterns.xml \
+      $staged
+    if [ $? -ne 0 ]; then
+      echo "[cppcheck] BLOCKED: fix the above issues before committing."
+      exit 1
+    fi
+    echo "[cppcheck] All checks passed."
+  else
+    echo "[cppcheck] WARNING: cppcheck not installed — skipping lint. Install from https://cppcheck.sourceforge.io"
+  fi
+fi
+
+echo "[pre-commit] All checks passed."

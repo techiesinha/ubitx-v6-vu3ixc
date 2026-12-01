@@ -1,0 +1,20 @@
+name: Enforce Branch Naming
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  check-branch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check branch name prefix
+        run: |
+          BRANCH="${{ github.head_ref }}"
+          if [[ "$BRANCH" =~ ^(bug|feature|chore)- ]]; then
+            echo "Branch name '$BRANCH' is valid."
+          else
+            echo "ERROR: Branch name '$BRANCH' does not follow the naming convention."
+            echo "Branch must start with bug-, feature-, or chore-"
+            exit 1
+          fi

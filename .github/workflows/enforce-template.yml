@@ -1,0 +1,74 @@
+name: Enforce PR Template
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+jobs:
+  check-template:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const body = context.payload.pull_request.body || '';
+            const branch = context.payload.pull_request.head.ref;
+            const title = context.payload.pull_request.title || '';
+            const fs = require('fs');
+
+            // Pick the right template based on branch prefix
+            let templatePath;
+            let expectedTitlePrefix;
+            if (branch.startsWith('feature-')) {
+              templatePath = '.github/PULL_REQUEST_TEMPLATE/feature.md';
+              expectedTitlePrefix = 'Feature:';
+            } else if (branch.startsWith('chore-')) {
+              templatePath = '.github/PULL_REQUEST_TEMPLATE/chore.md';
+              expectedTitlePrefix = 'Chore:';
+            } else {
+              templatePath = '.github/pull_request_template.md';
+              expectedTitlePrefix = 'Bug:';
+            }
+
+            const template = fs.readFileSync(templatePath, 'utf8');
+
+            // Extract required headings — skip Checklist and any heading marked (Optional)
+            const required = [...template.matchAll(/^#{2,3} .+/gm)]
+              .map(m => m[0].trim())
+              .filter(h => !h.includes('Checklist') && !h.includes('(Optional)'));
+
+            const errors = [];
+
+            // PR title must match branch prefix
+            if (!title.startsWith(expectedTitlePrefix)) {
+              errors.push(`PR title must start with "${expectedTitlePrefix}" for a ${branch.split('-')[0]}- branch.`);
+            }
+
+            // No content allowed above the first ## heading
+            const firstHeading = body.match(/^## /m);
+            if (!firstHeading) {
+              errors.push('PR body must use the template — no ## headings found.');
+            } else {
+              const preamble = body.slice(0, body.indexOf('## ')).trim();
+              if (preamble.length > 0) {
+                errors.push('No content allowed above the first ## heading. Use the template as-is.');
+              }
+            }
+
+            // All required headings must be present
+            for (const heading of required) {
+              if (!body.includes(heading)) {
+                errors.push(`Missing required section: ${heading}`);
+              }
+            }
+
+            // No unfilled placeholder comments
+            if (/<!--(.|\n)*?-->/.test(body)) {
+              errors.push('PR body still contains unfilled <!-- --> placeholder comments. Fill in all sections.');
+            }
+
+            if (errors.length > 0) {
+              core.setFailed('PR template not followed:\n' + errors.map(e => '  - ' + e).join('\n'));
+            }

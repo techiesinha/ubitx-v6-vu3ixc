@@ -14,7 +14,7 @@
 ## Fix
 <!-- What changed and why -->
 
-## Screenshots
+## Screenshots (Optional)
 | Before | After |
 |---|---|
 |  |  |
