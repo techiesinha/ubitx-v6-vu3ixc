@@ -15,27 +15,36 @@ jobs:
           script: |
             const body = context.payload.pull_request.body || '';
             const branch = context.payload.pull_request.head.ref;
+            const title = context.payload.pull_request.title || '';
             const fs = require('fs');
 
             // Pick the right template based on branch prefix
             let templatePath;
+            let expectedTitlePrefix;
             if (branch.startsWith('feature-')) {
               templatePath = '.github/PULL_REQUEST_TEMPLATE/feature.md';
+              expectedTitlePrefix = 'Feature:';
             } else if (branch.startsWith('chore-')) {
               templatePath = '.github/PULL_REQUEST_TEMPLATE/chore.md';
+              expectedTitlePrefix = 'Chore:';
             } else {
               templatePath = '.github/pull_request_template.md';
+              expectedTitlePrefix = 'Bug:';
             }
 
             const template = fs.readFileSync(templatePath, 'utf8');
 
-            // Extract required headings from template, skip Checklist and Screenshots
-            const skip = ['## Checklist', '## Screenshots'];
-            const required = [...template.matchAll(/^## .+/gm)]
+            // Extract required headings — skip Checklist and any heading marked (Optional)
+            const required = [...template.matchAll(/^#{2,3} .+/gm)]
               .map(m => m[0].trim())
-              .filter(h => !skip.includes(h));
+              .filter(h => !h.includes('Checklist') && !h.includes('(Optional)'));
 
             const errors = [];
+
+            // PR title must match branch prefix
+            if (!title.startsWith(expectedTitlePrefix)) {
+              errors.push(`PR title must start with "${expectedTitlePrefix}" for a ${branch.split('-')[0]}- branch.`);
+            }
 
             // No content allowed above the first ## heading
             const firstHeading = body.match(/^## /m);

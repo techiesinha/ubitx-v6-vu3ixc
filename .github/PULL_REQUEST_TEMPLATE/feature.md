@@ -14,7 +14,7 @@
 |------|--------|
 |      |        |
 
-### EEPROM impact
+### EEPROM impact (Optional)
 <!-- If new settings are stored: list addresses used and confirm no overlap with existing layout -->
 - New addresses:
 - Next free address after this PR:
@@ -22,7 +22,7 @@
 ### Display / performance impact
 <!-- Does this add any new screen refresh or guiUpdate() calls? If so, justify. -->
 
-## Screenshots
+## Screenshots (Optional)
 | Before | After |
 |--------|-------|
 |        |       |
