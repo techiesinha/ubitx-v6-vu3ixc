@@ -3,6 +3,7 @@
 #include "morse.h"
 #include "ubitx.h"
 #include "nano_gui.h"
+#include "locale_en.h"
 
 /**
  * The user interface of the ubitx consists of the encoder, the push-button on top of it
@@ -21,28 +22,28 @@ struct Button {
 };
 
 #define MAX_BUTTONS 17
-const struct Button btn_set[MAX_BUTTONS] PROGMEM = { 
+const struct Button btn_set[MAX_BUTTONS] PROGMEM = {
 //const struct Button  btn_set [] = {
-  {0, 10, 159, 30,  "VFOA", "A"},
-  {160, 10, 159, 30, "VFOB", "B"},
-  
-  {0, 80, 60, 36,  "RIT", "R"},
-  {64, 80, 60, 36, "USB", "U"},
-  {128, 80, 60, 36, "LSB", "L"},
-  {192, 80, 60, 36, "CW", "M"},
-  {256, 80, 60, 36, "SPL", "S"},
+  {0, 10, 159, 30,  BTN_VFOA, "A"},
+  {160, 10, 159, 30, BTN_VFOB, "B"},
 
-  {0, 120, 60, 36, "80", "8"},
-  {64, 120, 60, 36, "40", "4"},
-  {128, 120, 60, 36, "30", "3"},
-  {192, 120, 60, 36, "20", "2"},
-  {256, 120, 60, 36, "17", "7"},
+  {0, 80, 60, 36,  BTN_RIT, "R"},
+  {64, 80, 60, 36, BTN_USB, "U"},
+  {128, 80, 60, 36, BTN_LSB, "L"},
+  {192, 80, 60, 36, BTN_CW, "M"},
+  {256, 80, 60, 36, BTN_SPL, "S"},
 
-  {0, 160, 60, 36, "15", "5"},
-  {64, 160, 60, 36, "10", "1"},
-  {128, 160, 60, 36, "WPM", "W"},
-  {192, 160, 60, 36, "TON", "T"},
-  {256, 160, 60, 36, "FRQ", "F"},
+  {0, 120, 60, 36, BTN_80M, "8"},
+  {64, 120, 60, 36, BTN_40M, "4"},
+  {128, 120, 60, 36, BTN_30M, "3"},
+  {192, 120, 60, 36, BTN_20M, "2"},
+  {256, 120, 60, 36, BTN_17M, "7"},
+
+  {0, 160, 60, 36, BTN_15M, "5"},
+  {64, 160, 60, 36, BTN_10M, "1"},
+  {128, 160, 60, 36, BTN_WPM, "W"},
+  {192, 160, 60, 36, BTN_TON, "T"},
+  {256, 160, 60, 36, BTN_FRQ, "F"},
 };
 
 #define MAX_KEYS 15
@@ -51,19 +52,19 @@ const struct Button keypad[MAX_KEYS] PROGMEM = {
   {64, 80, 60, 36, "2", "2"},
   {128, 80, 60, 36, "3", "3"},
   {192, 80, 60, 36,  "", ""},
-  {256, 80, 60, 36,  "OK", "K"},
+  {256, 80, 60, 36,  KEY_OK, "K"},
 
   {0, 120, 60, 36,  "4", "4"},
   {64, 120, 60, 36,  "5", "5"},
   {128, 120, 60, 36,  "6", "6"},
   {192, 120, 60, 36,  "0", "0"},
-  {256, 120, 60, 36,  "<-", "B"},
+  {256, 120, 60, 36,  KEY_BACK, "B"},
 
   {0, 160, 60, 36,  "7", "7"},
   {64, 160, 60, 36, "8", "8"},
   {128, 160, 60, 36, "9", "9"},
   {192, 160, 60, 36,  "", ""},
-  {256, 160, 60, 36,  "Can", "C"},
+  {256, 160, 60, 36,  KEY_CANCEL, "C"},
 };
 
 boolean getButton(char *text, struct Button *b){
@@ -182,7 +183,7 @@ void displayVFO(int vfo){
   Button b;
 
   if (vfo == VFO_A){
-    getButton("VFOA", &b);
+    getButton(BTN_VFOA, &b);
     if (splitOn){
       if (vfoActive == VFO_A)
         strcpy(c, "R:");
@@ -203,7 +204,7 @@ void displayVFO(int vfo){
   }
 
   if (vfo == VFO_B){
-    getButton("VFOB", &b);
+    getButton(BTN_VFOB, &b);
 
     if (splitOn){
       if (vfoActive == VFO_B)
@@ -257,20 +258,20 @@ void displayVFO(int vfo){
 }
 
 void btnDraw(struct Button *b){
-  if (!strcmp(b->text, "VFOA")){
+  if (!strcmp(b->text, BTN_VFOA)){
     memset(vfoDisplay, 0, sizeof(vfoDisplay));
     displayVFO(VFO_A);
   }
-  else if(!strcmp(b->text, "VFOB")){
+  else if(!strcmp(b->text, BTN_VFOB)){
     memset(vfoDisplay, 0, sizeof(vfoDisplay));    
     displayVFO(VFO_B);
   }
-  else if ((!strcmp(b->text, "RIT") && ritOn == 1) || 
-      (!strcmp(b->text, "USB") && isUSB == 1) || 
-      (!strcmp(b->text, "LSB") && isUSB == 0) || 
-      (!strcmp(b->text, "SPL") && splitOn == 1))
+  else if ((!strcmp(b->text, BTN_RIT) && ritOn == 1) || 
+      (!strcmp(b->text, BTN_USB) && isUSB == 1) || 
+      (!strcmp(b->text, BTN_LSB) && isUSB == 0) || 
+      (!strcmp(b->text, BTN_SPL) && splitOn == 1))
     displayText(b->text, b->x, b->y, b->w, b->h, DISPLAY_BLACK, DISPLAY_ORANGE, DISPLAY_DARKGREY);   
-  else if (!strcmp(b->text, "CW") && cwMode == 1)
+  else if (!strcmp(b->text, BTN_CW) && cwMode == 1)
       displayText(b->text, b->x, b->y, b->w, b->h, DISPLAY_BLACK, DISPLAY_ORANGE, DISPLAY_DARKGREY);   
   else
     displayText(b->text, b->x, b->y, b->w, b->h, DISPLAY_GREEN, DISPLAY_BLACK, DISPLAY_DARKGREY);
@@ -304,7 +305,7 @@ void fastTune(){
     active_delay(50);
   active_delay(300);
   
-  drawCommandbar("Fast tune");
+  drawCommandbar(STR_FAST_TUNE);
   while(1){
     checkCAT();
 
@@ -365,7 +366,7 @@ void enterFreq(){
   
       if (b.x < ts_point.x && ts_point.x < x2 && 
         b.y < ts_point.y && ts_point.y < y2){
-          if (!strcmp(b.text, "OK")){
+          if (!strcmp(b.text, KEY_OK)){
             long f = atol(c);
             if(30000 >= f && f > 100){
               frequency = f * 1000l;
@@ -379,13 +380,13 @@ void enterFreq(){
             guiUpdate();
             return;
           }
-          else if (!strcmp(b.text, "<-")){
+          else if (!strcmp(b.text, KEY_BACK)){
             c[cursor_pos] = 0;
             if (cursor_pos > 0)
               cursor_pos--;      
             c[cursor_pos] = 0;
           }
-          else if (!strcmp(b.text, "Can")){
+          else if (!strcmp(b.text, KEY_CANCEL)){
             guiUpdate();
             return;
           }
@@ -396,7 +397,7 @@ void enterFreq(){
         }
     } // end of the button scanning loop
     strcpy(b, c);
-    strcat(b, " KHz");
+    strcat(b, STR_KHZ);
     displayText(b, 0, 42, 320, 30, DISPLAY_WHITE, DISPLAY_NAVY, DISPLAY_NAVY);
     // cppcheck-suppress blockingDelay
     delay(300);
@@ -410,17 +411,17 @@ void drawCWStatus(){
   displayFillrect(0, 201, 319, 38, DISPLAY_NAVY);
   int wpm = 1200 / cwSpeed;
   itoa(wpm, b, 10);
-  strcat(b, "wpm,");
+  strcat(b, STR_WPM_COMMA);
   itoa(sideTone, c, 10);
   strcat(b, c);
-  strcat(b, "hz");
+  strcat(b, STR_HZ);
   displayRawText(b, 0, 210, DISPLAY_CYAN, DISPLAY_NAVY);
 }
 
 
 void drawTx(){
   if (inTx)
-    displayText("TX", 280, 48, 37, 28, DISPLAY_BLACK, DISPLAY_ORANGE, DISPLAY_BLUE);  
+    displayText(STR_TX, 280, 48, 37, 28, DISPLAY_BLACK, DISPLAY_ORANGE, DISPLAY_BLUE);  
   else
     displayFillrect(280, 48, 37, 28, DISPLAY_NAVY);
 }
@@ -555,7 +556,7 @@ void splitToggle(struct Button *b){
   ritDisable();
   
   struct Button b2;
-  getButton("RIT", &b2);
+  getButton(BTN_RIT, &b2);
   btnDraw(&b2);
   
   displayRIT();
@@ -573,12 +574,12 @@ void vfoReset(){
     vfoA = vfoB;
 
   if (splitOn){
-    getButton("SPL", &b);
+    getButton(BTN_SPL, &b);
     splitToggle(&b);
   }
 
   if (ritOn){
-    getButton("RIT", &b);
+    getButton(BTN_RIT, &b);
     ritToggle(&b);
   }
   
@@ -602,15 +603,15 @@ void cwToggle(struct Button *b){
 }
 
 void sidebandToggle(struct Button *b){
-  if (!strcmp(b->text, "LSB"))
+  if (!strcmp(b->text, BTN_LSB))
     isUSB = 0;
   else
     isUSB = 1;
 
   struct Button e;
-  getButton("USB", &e);
+  getButton(BTN_USB, &e);
   btnDraw(&e);
-  getButton("LSB", &e);
+  getButton(BTN_LSB, &e);
   btnDraw(&e);
 
   saveVFOs();
@@ -621,7 +622,7 @@ void redrawVFOs(){
 
     struct Button b;
     ritDisable();
-    getButton("RIT", &b);
+    getButton(BTN_RIT, &b);
     btnDraw(&b);
     displayRIT();
     memset(vfoDisplay, 0, sizeof(vfoDisplay));
@@ -630,9 +631,9 @@ void redrawVFOs(){
     displayVFO(VFO_B);
 
     //draw the lsb/usb buttons, the sidebands might have changed
-    getButton("LSB", &b);
+    getButton(BTN_LSB, &b);
     btnDraw(&b);
-    getButton("USB", &b);
+    getButton(BTN_USB, &b);
     btnDraw(&b);  
 }
 
@@ -662,7 +663,7 @@ void setCwSpeed(){
 
     wpm = 1200/cwSpeed;
      
-    wpm = getValueByKnob(1, 100, 1,  wpm, "CW: ", " WPM");
+    wpm = getValueByKnob(1, 100, 1,  wpm, STR_CW_PREFIX, STR_WPM);
   
     cwSpeed = 1200/wpm;
 
@@ -675,7 +676,7 @@ void setCwSpeed(){
 
 void showCwTone(){
   itoa(sideTone, c, 10);
-  strcpy(b, "CW Tone:");
+  strcpy(b, STR_CW_TONE);
   strcat(b, c);
   drawCommandbar(b);
 }
@@ -718,23 +719,23 @@ void setCwTone(){
 
 void doCommand(struct Button *b){
   
-  if (!strcmp(b->text, "RIT"))
+  if (!strcmp(b->text, BTN_RIT))
     ritToggle(b);
-  else if (!strcmp(b->text, "LSB"))
+  else if (!strcmp(b->text, BTN_LSB))
     sidebandToggle(b);
-  else if (!strcmp(b->text, "USB"))
+  else if (!strcmp(b->text, BTN_USB))
     sidebandToggle(b);
-  else if (!strcmp(b->text, "CW"))
+  else if (!strcmp(b->text, BTN_CW))
     cwToggle(b);
-  else if (!strcmp(b->text, "SPL"))
+  else if (!strcmp(b->text, BTN_SPL))
     splitToggle(b);
-  else if (!strcmp(b->text, "VFOA")){
+  else if (!strcmp(b->text, BTN_VFOA)){
     if (vfoActive == VFO_A)
       fastTune();
     else
       switchVFO(VFO_A);
   }
-  else if (!strcmp(b->text, "VFOB")){
+  else if (!strcmp(b->text, BTN_VFOB)){
     if (vfoActive == VFO_B)
       fastTune();
     else
@@ -742,27 +743,27 @@ void doCommand(struct Button *b){
   }
   else if (!strcmp(b->text, "A=B"))
     vfoReset();
-  else if (!strcmp(b->text, "80"))
+  else if (!strcmp(b->text, BTN_80M))
     switchBand(3500000l);
-  else if (!strcmp(b->text, "40"))
+  else if (!strcmp(b->text, BTN_40M))
     switchBand(7000000l);
-  else if (!strcmp(b->text, "30"))
+  else if (!strcmp(b->text, BTN_30M))
     switchBand(10000000l);
-  else if (!strcmp(b->text, "20"))
+  else if (!strcmp(b->text, BTN_20M))
     switchBand(14000000l);
-  else if (!strcmp(b->text, "17"))
+  else if (!strcmp(b->text, BTN_17M))
     switchBand(18000000l);
-  else if (!strcmp(b->text, "15"))
+  else if (!strcmp(b->text, BTN_15M))
     switchBand(21000000l);
   else if (!strcmp(b->text, "13"))
     switchBand(24800000l);
-  else if (!strcmp(b->text, "10"))
+  else if (!strcmp(b->text, BTN_10M))
     switchBand(28000000l);  
-  else if (!strcmp(b->text, "FRQ"))
+  else if (!strcmp(b->text, BTN_FRQ))
     enterFreq();
-  else if (!strcmp(b->text, "WPM"))
+  else if (!strcmp(b->text, BTN_WPM))
     setCwSpeed();
-  else if (!strcmp(b->text, "TON"))
+  else if (!strcmp(b->text, BTN_TON))
     setCwTone();
 }
 
