@@ -828,7 +828,7 @@ void doCommands(){
       doCommand(&b);
 
       //unfocus the buttons
-      drawFocus(select, DISPLAY_BLUE);
+      drawFocus(select/10, DISPLAY_BLUE);
       if (vfoActive == VFO_A)
         drawFocus(0, DISPLAY_WHITE);
       else
