@@ -36,6 +36,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for branch naming, PR process, and commit
 
 ## Bugs Fixed
 
+<details>
+<summary>Show table</summary>
+
 <small>
 
 | # | PR | Description | Fix |
@@ -53,9 +56,14 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for branch naming, PR process, and commit
 
 </small>
 
+</details>
+
 ---
 
 ## New Features
+
+<details>
+<summary>Show table</summary>
 
 <small>
 
@@ -64,3 +72,5 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for branch naming, PR process, and commit
 | 1 | [PR #7](https://github.com/techiesinha/ubitx-v6-vu3ixc/pull/7) | **Operator callsign entry and persistent status bar display** | Adds a 6-character operator callsign entered via a new "Callsign..." item in the Setup menu, stored in EEPROM (addresses 360–365), and displayed right-aligned in the bottom status bar. The encoder cycles through space, A–Z and 0–9 for each character; a short press advances to the next position (saving on the last); a long press (≥ 500 ms) cancels without saving. If no callsign is set (all spaces), the firmware version is shown instead. The callsign is redrawn as part of the existing status bar refresh — no additional screen updates introduced. Also resolves the pre-existing issue where the firmware version text was permanently erased by any `drawStatusbar()` call. |
 
 </small>
+
+</details>
