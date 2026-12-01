@@ -655,7 +655,7 @@ void switchBand(long bandfreq){
   saveVFOs();
 }
 
-int setCwSpeed(){
+void setCwSpeed(){
     int knob = 0;
     int wpm;
 
