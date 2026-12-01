@@ -17,6 +17,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for branch naming, PR process, and commit
 
 ## Bugs Fixed
 
+<details>
+<summary><small>10 bugs fixed — click to expand</small></summary>
+
 <small>
 
 | # | PR | Description | Fix |
@@ -34,9 +37,14 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for branch naming, PR process, and commit
 
 </small>
 
+</details>
+
 ---
 
 ## New Features
+
+<details>
+<summary><small>2 features added — click to expand</small></summary>
 
 <small>
 
@@ -46,3 +54,5 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for branch naming, PR process, and commit
 | 2 | [PR #XX](https://github.com/techiesinha/ubitx-v6-vu3ixc/pull/XX) | **PIN-based radio lock** | Adds a 4-digit PIN lock that prevents transmission. A new "Lock PIN..." item in the Setup menu (Setup → Lock PIN...) sets the PIN; the user enters it twice for confirmation. Once a PIN is set, the callsign label in the status bar gains a visible border and becomes a touch target — tapping it immediately locks the radio and shows the lock screen. The lock state is stored in EEPROM (address 370) and survives power cycles: on boot, if the radio is locked, the lock screen is shown before any normal operation. Unlocking requires entering the correct 4 digits on the touch keypad. A wrong PIN shows "WRONG PIN" briefly then resets for another attempt. The PIN itself cannot be reset from the radio — a forgotten PIN requires reflashing. Implemented in new files `lock.h` / `lock.cpp` with minimal hooks into existing code (≈ 25 lines changed across 5 existing files). |
 
 </small>
+
+</details>
