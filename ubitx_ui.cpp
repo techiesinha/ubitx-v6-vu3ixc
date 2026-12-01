@@ -398,6 +398,7 @@ void enterFreq(){
     strcpy(b, c);
     strcat(b, " KHz");
     displayText(b, 0, 42, 320, 30, DISPLAY_WHITE, DISPLAY_NAVY, DISPLAY_NAVY);
+    // cppcheck-suppress blockingDelay
     delay(300);
     while(readTouch())
       checkCAT();

@@ -1,0 +1,8 @@
+bug:
+  - head-branch: ['^bug-']
+
+feature:
+  - head-branch: ['^feature-']
+
+chore:
+  - head-branch: ['^chore-']

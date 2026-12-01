@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<rules>
+  <!-- Flag use of Arduino String class — causes heap fragmentation on ATmega328P -->
+  <rule version="1">
+    <pattern>String\s+\w+</pattern>
+    <message>
+      <id>arduinoStringClass</id>
+      <severity>warning</severity>
+      <summary>Avoid Arduino String class — it causes heap fragmentation on ATmega328P. Use char arrays instead.</summary>
+    </message>
+  </rule>
+
+  <!-- Flag delay() — blocks CAT command processing. Use active_delay() instead -->
+  <rule version="1">
+    <pattern>\bdelay\s*\(</pattern>
+    <message>
+      <id>blockingDelay</id>
+      <severity>warning</severity>
+      <summary>Use active_delay() instead of delay() — delay() blocks CAT command processing.</summary>
+    </message>
+  </rule>
+
+  <!-- Flag single-character variable names in declarations -->
+  <rule version="1">
+    <pattern>\b(int|char|long|float|double|uint8_t|uint16_t|uint32_t|int8_t|int16_t|int32_t|bool|byte)\s+([a-zA-Z])\s*[;=,)]</pattern>
+    <message>
+      <id>singleCharVariable</id>
+      <severity>warning</severity>
+      <summary>Variable name is a single character. Use a descriptive name of at least 2 characters.</summary>
+    </message>
+  </rule>
+</rules>

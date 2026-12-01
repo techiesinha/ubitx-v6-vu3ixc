@@ -9,6 +9,10 @@ IMPORTANT: It will compile only if you place this in the Arduino's own sketch di
 
 This is released under GPL v3 license.
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for branch naming, PR process, and commit message format.
+
 ---
 
 ## Bugs Fixed

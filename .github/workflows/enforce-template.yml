@@ -1,0 +1,63 @@
+name: Enforce PR Template
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+jobs:
+  check-template:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const body = context.payload.pull_request.body || '';
+            const branch = context.payload.pull_request.head.ref;
+            const fs = require('fs');
+
+            // Pick the right template based on branch prefix
+            let templatePath;
+            if (branch.startsWith('feature-')) {
+              templatePath = '.github/PULL_REQUEST_TEMPLATE/feature.md';
+            } else {
+              templatePath = '.github/pull_request_template.md';
+            }
+
+            const template = fs.readFileSync(templatePath, 'utf8');
+
+            // Extract required headings from template, skip Checklist and Screenshots
+            const skip = ['## Checklist', '## Screenshots'];
+            const required = [...template.matchAll(/^## .+/gm)]
+              .map(m => m[0].trim())
+              .filter(h => !skip.includes(h));
+
+            const errors = [];
+
+            // No content allowed above the first ## heading
+            const firstHeading = body.match(/^## /m);
+            if (!firstHeading) {
+              errors.push('PR body must use the template — no ## headings found.');
+            } else {
+              const preamble = body.slice(0, body.indexOf('## ')).trim();
+              if (preamble.length > 0) {
+                errors.push('No content allowed above the first ## heading. Use the template as-is.');
+              }
+            }
+
+            // All required headings must be present
+            for (const heading of required) {
+              if (!body.includes(heading)) {
+                errors.push(`Missing required section: ${heading}`);
+              }
+            }
+
+            // No unfilled placeholder comments
+            if (/<!--(.|\n)*?-->/.test(body)) {
+              errors.push('PR body still contains unfilled <!-- --> placeholder comments. Fill in all sections.');
+            }
+
+            if (errors.length > 0) {
+              core.setFailed('PR template not followed:\n' + errors.map(e => '  - ' + e).join('\n'));
+            }

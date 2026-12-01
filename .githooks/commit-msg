@@ -1,11 +1,12 @@
 #!/bin/sh
-# Need: summary, blank line, description
+echo "[commit-msg] Checking commit message format..."
 msg=$(sed '/^# -* >8 -*/,$d; /^#/d' "$1")
 first=$(printf '%s\n' "$msg" | sed -n '1p')
 second=$(printf '%s\n' "$msg" | sed -n '2p')
 body=$(printf '%s\n' "$msg" | sed '1,2d' | tr -d '[:space:]')
 case "$first" in Merge*) exit 0 ;; esac
 if [ -z "$first" ] || [ -n "$second" ] || [ -z "$body" ]; then
-  echo "Commit blocked. Use: git commit -m \"Summary\" -m \"Description\""
+  echo "[commit-msg] BLOCKED: Use: git commit -m \"Summary\" -m \"Description\""
   exit 1
 fi
+echo "[commit-msg] Commit message format OK."
