@@ -22,11 +22,17 @@ struct Button {
 };
 
 /*
- * WARNING: BI_* constants below are positional indices into btn_set[].
- * If you reorder, add, or remove entries in btn_set[], you MUST update
- * every BI_* constant to match the new position, and update MAX_BUTTONS.
- * doCommand() uses a switch(i) keyed on these indices — a mismatch silently
- * routes button presses to the wrong handler.
+ * LOAD-BEARING ARRAY ORDER — DO NOT REORDER, INSERT, OR REMOVE ENTRIES.
+ *
+ * BI_* constants are positional indices into btn_set[]. doCommand() dispatches
+ * via switch(i) keyed on these indices. A mismatch silently routes a button
+ * press to the wrong handler — no crash, just wrong behaviour on the radio.
+ *
+ * To add or remove a button you MUST:
+ *   1. Update btn_set[] entries
+ *   2. Update every affected BI_* constant to match the new position
+ *   3. Update MAX_BUTTONS
+ *   4. Update the switch cases in doCommand()
  */
 #define BI_VFOA  0
 #define BI_VFOB  1
@@ -742,6 +748,8 @@ void setCwTone(){
 //  updateDisplay();  
 }
 
+/* WARNING: case values must match BI_* constants which are positional indices
+ * into btn_set[]. See the LOAD-BEARING ARRAY ORDER comment above btn_set[]. */
 void doCommand(uint8_t i, struct Button *b){
   switch (i) {
     case BI_RIT:  ritToggle(b);                                           break;
@@ -823,9 +831,10 @@ void doCommands(){
     btnState = btnDown();
     if (btnState){
       struct Button b;
-      memcpy_P(&b, btn_set + select/10, sizeof(struct Button));
+      uint8_t idx = select / 10; // positional index into btn_set[] — see BI_* constants
+      memcpy_P(&b, btn_set + idx, sizeof(struct Button));
 
-      doCommand(select/10, &b);
+      doCommand(idx, &b);
 
       //unfocus the buttons
       drawFocus(select/10, DISPLAY_BLUE);
