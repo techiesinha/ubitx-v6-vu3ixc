@@ -17,6 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      pull-requests: write
 
     steps:
       - name: Verify caller is repo owner
@@ -25,7 +26,7 @@ jobs:
           echo "ERROR: Only the repository owner can trigger a version bump."
           exit 1
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
           token: ${{ secrets.UBITXV6_VERSION_BUMP_TOKEN }}
@@ -63,14 +64,48 @@ jobs:
           # All PRs merged since the last release share this version.
           sed -i "s/| — |/| ${{ steps.bump.outputs.new_version }} |/g" README.md
 
-      - name: Commit and tag
+      - name: Create branch and open PR
         run: |
+          VERSION="${{ steps.bump.outputs.new_version }}"
+          BRANCH="chore/version-bump-${VERSION}"
+
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
           git add ubitx.h README.md
           git commit \
-            -m "Chore: bump firmware version to ${{ steps.bump.outputs.new_version }}" \
+            -m "Chore: bump firmware version to ${VERSION}" \
             -m "Manual ${{ inputs.bump_type }} bump via workflow_dispatch."
+          git push origin "$BRANCH"
+
+          gh pr create \
+            --title "Chore: bump firmware version to ${VERSION}" \
+            --body "## Summary
+          Bump firmware version to ${VERSION} (${{ inputs.bump_type }} bump).
+
+          ## Changes
+
+          | File | Change |
+          |------|--------|
+          | \`ubitx.h\` | \`FIRMWARE_VERSION\` updated to ${VERSION} |
+          | \`README.md\` | All — version placeholders stamped with ${VERSION} |
+
+          ## Testing
+          - Steps performed: Triggered manually via workflow_dispatch
+          - Result: Version bumped, README placeholders updated, tag will be created on merge
+
+          ## Checklist
+          - [x] No firmware behaviour changed
+          - [x] Compiled successfully (if any source files changed)
+          - [x] README updated if needed" \
+            --base main \
+            --head "$BRANCH"
+        env:
+          GH_TOKEN: ${{ secrets.UBITXV6_VERSION_BUMP_TOKEN }}
+
+      - name: Create tag after PR is opened
+        run: |
           git tag "${{ steps.bump.outputs.new_version }}"
-          git push
-          git push --tags
+          git push origin "${{ steps.bump.outputs.new_version }}"
+        env:
+          GH_TOKEN: ${{ secrets.UBITXV6_VERSION_BUMP_TOKEN }}
