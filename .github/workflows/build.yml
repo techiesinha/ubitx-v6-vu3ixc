@@ -41,7 +41,7 @@ jobs:
           export REPORT_FILE
 
           python3 << 'PYEOF'
-import json, os
+import json, os, sys
 
 with open(os.environ['REPORT_FILE']) as f:
     r = json.load(f)
@@ -51,16 +51,26 @@ sketch = r[0] if isinstance(r, list) else r
 
 # Sizes may be directly on sketch or nested under compilations
 if 'compilations' in sketch:
-    sizes = sketch['compilations'][0]['sizes']
+    compilations = sketch['compilations']
+    if not compilations:
+        print("ERROR: compilations array is empty in report JSON", file=sys.stderr)
+        sys.exit(1)
+    sizes = compilations[0]['sizes']
 else:
     sizes = sketch['sizes']
 
 def get_size(name):
-    s = next(x for x in sizes if x['name'] == name)
+    s = next((x for x in sizes if x['name'] == name), None)
+    if s is None:
+        print(f"ERROR: '{name}' not found in sizes array", file=sys.stderr)
+        sys.exit(1)
     # Field names vary across compile-sketches versions
     used = s['current'].get('absolute', s['current'].get('bytes', 0))
     pct  = round(s['current'].get('relative', s['current'].get('percentage', 0)), 1)
-    maxi = s.get('maximum', 0)
+    maxi = s.get('maximum')
+    if maxi is None:
+        print(f"ERROR: 'maximum' missing for {name} in report JSON", file=sys.stderr)
+        sys.exit(1)
     free = maxi - used
     return used, free, maxi, pct
 
