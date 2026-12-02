@@ -1,0 +1,76 @@
+name: Version Bump
+
+on:
+  # Manual trigger from GitHub UI: Actions tab → Version Bump → Run workflow
+  workflow_dispatch:
+    inputs:
+      bump_type:
+        description: 'Bump type'
+        required: true
+        type: choice
+        options:
+          - patch
+          - minor
+
+jobs:
+  version-bump:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Verify caller is repo owner
+        if: github.actor != github.repository_owner
+        run: |
+          echo "ERROR: Only the repository owner can trigger a version bump."
+          exit 1
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Bump version in ubitx.h
+        id: bump
+        run: |
+          CURRENT=$(grep -oP '(?<=#define FIRMWARE_VERSION "v)[^"]+' ubitx.h)
+          echo "Current version: v$CURRENT"
+
+          IFS='.' read -r MAJOR MINOR PATCH <<< "$CURRENT"
+          PATCH=${PATCH:-0}
+
+          if [ "${{ inputs.bump_type }}" = "minor" ]; then
+            MINOR=$((MINOR + 1))
+            PATCH=0
+          else
+            PATCH=$((PATCH + 1))
+          fi
+
+          # Omit patch segment when 0 to keep display clean (v6.3 not v6.3.0)
+          if [ "$PATCH" = "0" ]; then
+            NEW="${MAJOR}.${MINOR}"
+          else
+            NEW="${MAJOR}.${MINOR}.${PATCH}"
+          fi
+
+          echo "New version: v$NEW"
+          sed -i "s/#define FIRMWARE_VERSION \"v${CURRENT}\"/#define FIRMWARE_VERSION \"v${NEW}\"/" ubitx.h
+          echo "new_version=v$NEW" >> $GITHUB_OUTPUT
+
+      - name: Stamp all pending README rows with new version
+        run: |
+          # Replace every — placeholder in the Version column with the new version.
+          # All PRs merged since the last release share this version.
+          sed -i "s/| — |/| ${{ steps.bump.outputs.new_version }} |/g" README.md
+
+      - name: Commit and tag
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add ubitx.h README.md
+          git commit \
+            -m "Chore: bump firmware version to ${{ steps.bump.outputs.new_version }}" \
+            -m "Manual ${{ inputs.bump_type }} bump via workflow_dispatch."
+          git tag "${{ steps.bump.outputs.new_version }}"
+          git push
+          git push --tags

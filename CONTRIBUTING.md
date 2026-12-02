@@ -18,7 +18,7 @@ PRs from branches that do not follow this convention will fail the branch name c
 
 1. Create a branch from `main` with the correct prefix
 2. Make your changes — one fix or feature per branch
-3. Update `README.md` — add a row to the Bugs Fixed or New Features table
+3. Update `README.md` — add a row to the appropriate table (Optimizations, Bugs Fixed, or New Features). Use `—` as the placeholder in the **Version** column — the CI workflow fills it in automatically on merge.
 4. Commit with a two-line message:
    ```
    git commit -m "Bug: Short summary" -m "Longer description of what and why."
@@ -46,6 +46,7 @@ Once your PR is opened:
 
 When the PR is merged:
 - The linked Issue is automatically closed
+- If any `.cpp`, `.h`, or `.ino` files changed, the firmware version in `ubitx.h` is bumped automatically (`bug-`/`chore-` → patch, `feature-` → minor) and the `—` placeholder in your README row is replaced with the new version number
 
 ## Checklist before opening a PR
 
