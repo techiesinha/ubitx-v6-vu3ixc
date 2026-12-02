@@ -21,19 +21,6 @@ struct Button {
   char *morse;
 };
 
-/*
- * LOAD-BEARING ARRAY ORDER — DO NOT REORDER, INSERT, OR REMOVE ENTRIES.
- *
- * BI_* constants are positional indices into btn_set[]. doCommand() dispatches
- * via switch(i) keyed on these indices. A mismatch silently routes a button
- * press to the wrong handler — no crash, just wrong behaviour on the radio.
- *
- * To add or remove a button you MUST:
- *   1. Update btn_set[] entries
- *   2. Update every affected BI_* constant to match the new position
- *   3. Update MAX_BUTTONS
- *   4. Update the switch cases in doCommand()
- */
 #define BI_VFOA  0
 #define BI_VFOB  1
 #define BI_RIT   2
@@ -52,6 +39,19 @@ struct Button {
 #define BI_TON  15
 #define BI_FRQ  16
 
+/*
+ * LOAD-BEARING ARRAY ORDER — DO NOT REORDER, INSERT, OR REMOVE ENTRIES.
+ *
+ * BI_* constants above are positional indices into this array. doCommand()
+ * dispatches via switch(i) keyed on these indices. A mismatch silently routes
+ * a button press to the wrong handler — no crash, just wrong behaviour.
+ *
+ * To add or remove a button you MUST:
+ *   1. Update entries in this array
+ *   2. Update every affected BI_* constant to match the new position
+ *   3. Update MAX_BUTTONS
+ *   4. Update the switch cases in doCommand()
+ */
 #define MAX_BUTTONS 17
 const struct Button btn_set[MAX_BUTTONS] PROGMEM = {
 //const struct Button  btn_set [] = {
