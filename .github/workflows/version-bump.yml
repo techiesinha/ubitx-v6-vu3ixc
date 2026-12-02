@@ -92,12 +92,22 @@ jobs:
             -m "Chore: bump firmware version to ${VERSION}" \
             -m "Manual ${{ inputs.bump_type }} bump via workflow_dispatch."
 
-          git push --set-upstream origin "$BRANCH"
+          # Force push — safe for this bot-only branch.
+          # If the branch already exists (re-run before merging), the existing
+          # open PR updates automatically with the new diff; no duplicate PR.
+          git push --set-upstream origin "$BRANCH" --force
 
       - name: Open PR
         run: |
           VERSION="${{ steps.bump.outputs.new_version }}"
           BRANCH="chore-version-bump-${VERSION}"
+
+          # Skip if a PR is already open for this branch (re-run scenario).
+          EXISTING=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$EXISTING" ]; then
+            echo "PR #$EXISTING already exists for $BRANCH — branch updated via force push, skipping PR creation."
+            exit 0
+          fi
 
           gh pr create \
             --title "Chore: bump firmware version to ${VERSION}" \

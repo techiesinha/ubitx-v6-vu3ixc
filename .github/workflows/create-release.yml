@@ -22,22 +22,28 @@ jobs:
           fetch-depth: 0
           token: ${{ secrets.UBITXV6_VERSION_BUMP_TOKEN }}
 
-      - name: Read version from ubitx.h
+      - name: Extract version from PR title
         id: version
         run: |
-          VERSION=$(grep -oP '(?<=#define FIRMWARE_VERSION "v)[^"]+' ubitx.h)
-          echo "version=v$VERSION" >> $GITHUB_OUTPUT
-          echo "Releasing version: v$VERSION"
+          # PR title is set by version-bump.yml and is the reliable source of truth.
+          # Avoids a manual ubitx.h edit producing the wrong tag.
+          VERSION=$(echo "${{ github.event.pull_request.title }}" | grep -oP 'v[0-9]+\.[0-9]+(\.[0-9]+)?')
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "Releasing version: $VERSION"
 
       - name: Check tag does not already exist
+        id: check_tag
         run: |
           VERSION="${{ steps.version.outputs.version }}"
           if git rev-parse "$VERSION" >/dev/null 2>&1; then
             echo "Tag $VERSION already exists — release already created. Skipping."
-            exit 0
+            echo "exists=true" >> $GITHUB_OUTPUT
+          else
+            echo "exists=false" >> $GITHUB_OUTPUT
           fi
 
       - name: Create immutable tag
+        if: steps.check_tag.outputs.exists != 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -45,6 +51,7 @@ jobs:
           git push origin "${{ steps.version.outputs.version }}"
 
       - name: Create GitHub Release with auto-generated notes
+        if: steps.check_tag.outputs.exists != 'true'
         run: |
           gh release create "${{ steps.version.outputs.version }}" \
             --title "${{ steps.version.outputs.version }}" \
