@@ -19,6 +19,12 @@ jobs:
       contents: write
 
     steps:
+      - name: Verify caller is repo owner
+        if: github.actor != github.repository_owner
+        run: |
+          echo "ERROR: Only the repository owner can trigger a version bump."
+          exit 1
+
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
