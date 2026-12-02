@@ -21,29 +21,60 @@ struct Button {
   char *morse;
 };
 
+#define BI_VFOA  0
+#define BI_VFOB  1
+#define BI_RIT   2
+#define BI_USB   3
+#define BI_LSB   4
+#define BI_CW    5
+#define BI_SPL   6
+#define BI_80M   7
+#define BI_40M   8
+#define BI_30M   9
+#define BI_20M  10
+#define BI_17M  11
+#define BI_15M  12
+#define BI_10M  13
+#define BI_WPM  14
+#define BI_TON  15
+#define BI_FRQ  16
+
+/*
+ * LOAD-BEARING ARRAY ORDER — DO NOT REORDER, INSERT, OR REMOVE ENTRIES.
+ *
+ * BI_* constants above are positional indices into this array. doCommand()
+ * dispatches via switch(i) keyed on these indices. A mismatch silently routes
+ * a button press to the wrong handler — no crash, just wrong behaviour.
+ *
+ * To add or remove a button you MUST:
+ *   1. Update entries in this array
+ *   2. Update every affected BI_* constant to match the new position
+ *   3. Update MAX_BUTTONS
+ *   4. Update the switch cases in doCommand()
+ */
 #define MAX_BUTTONS 17
 const struct Button btn_set[MAX_BUTTONS] PROGMEM = {
 //const struct Button  btn_set [] = {
-  {0, 10, 159, 30,  BTN_VFOA, "A"},
-  {160, 10, 159, 30, BTN_VFOB, "B"},
+  {0, 10, 159, 30,  BTN_VFOA, "A"},  // BI_VFOA  = 0
+  {160, 10, 159, 30, BTN_VFOB, "B"}, // BI_VFOB  = 1
 
-  {0, 80, 60, 36,  BTN_RIT, "R"},
-  {64, 80, 60, 36, BTN_USB, "U"},
-  {128, 80, 60, 36, BTN_LSB, "L"},
-  {192, 80, 60, 36, BTN_CW, "M"},
-  {256, 80, 60, 36, BTN_SPL, "S"},
+  {0, 80, 60, 36,  BTN_RIT, "R"},    // BI_RIT   = 2
+  {64, 80, 60, 36, BTN_USB, "U"},    // BI_USB   = 3
+  {128, 80, 60, 36, BTN_LSB, "L"},   // BI_LSB   = 4
+  {192, 80, 60, 36, BTN_CW, "M"},    // BI_CW    = 5
+  {256, 80, 60, 36, BTN_SPL, "S"},   // BI_SPL   = 6
 
-  {0, 120, 60, 36, BTN_80M, "8"},
-  {64, 120, 60, 36, BTN_40M, "4"},
-  {128, 120, 60, 36, BTN_30M, "3"},
-  {192, 120, 60, 36, BTN_20M, "2"},
-  {256, 120, 60, 36, BTN_17M, "7"},
+  {0, 120, 60, 36, BTN_80M, "8"},    // BI_80M   = 7
+  {64, 120, 60, 36, BTN_40M, "4"},   // BI_40M   = 8
+  {128, 120, 60, 36, BTN_30M, "3"},  // BI_30M   = 9
+  {192, 120, 60, 36, BTN_20M, "2"},  // BI_20M   = 10
+  {256, 120, 60, 36, BTN_17M, "7"},  // BI_17M   = 11
 
-  {0, 160, 60, 36, BTN_15M, "5"},
-  {64, 160, 60, 36, BTN_10M, "1"},
-  {128, 160, 60, 36, BTN_WPM, "W"},
-  {192, 160, 60, 36, BTN_TON, "T"},
-  {256, 160, 60, 36, BTN_FRQ, "F"},
+  {0, 160, 60, 36, BTN_15M, "5"},    // BI_15M   = 12
+  {64, 160, 60, 36, BTN_10M, "1"},   // BI_10M   = 13
+  {128, 160, 60, 36, BTN_WPM, "W"},  // BI_WPM   = 14
+  {192, 160, 60, 36, BTN_TON, "T"},  // BI_TON   = 15
+  {256, 160, 60, 36, BTN_FRQ, "F"},  // BI_FRQ   = 16
 };
 
 #define MAX_KEYS 15
@@ -717,54 +748,28 @@ void setCwTone(){
 //  updateDisplay();  
 }
 
-void doCommand(struct Button *b){
-  
-  if (!strcmp(b->text, BTN_RIT))
-    ritToggle(b);
-  else if (!strcmp(b->text, BTN_LSB))
-    sidebandToggle(b);
-  else if (!strcmp(b->text, BTN_USB))
-    sidebandToggle(b);
-  else if (!strcmp(b->text, BTN_CW))
-    cwToggle(b);
-  else if (!strcmp(b->text, BTN_SPL))
-    splitToggle(b);
-  else if (!strcmp(b->text, BTN_VFOA)){
-    if (vfoActive == VFO_A)
-      fastTune();
-    else
-      switchVFO(VFO_A);
+/* WARNING: case values must match BI_* constants which are positional indices
+ * into btn_set[]. See the LOAD-BEARING ARRAY ORDER comment above btn_set[]. */
+void doCommand(uint8_t i, struct Button *b){
+  switch (i) {
+    case BI_RIT:  ritToggle(b);                                           break;
+    case BI_LSB:  sidebandToggle(b);                                      break;
+    case BI_USB:  sidebandToggle(b);                                      break;
+    case BI_CW:   cwToggle(b);                                            break;
+    case BI_SPL:  splitToggle(b);                                         break;
+    case BI_VFOA: if (vfoActive == VFO_A) fastTune(); else switchVFO(VFO_A); break;
+    case BI_VFOB: if (vfoActive == VFO_B) fastTune(); else switchVFO(VFO_B); break;
+    case BI_80M:  switchBand(3500000l);                                   break;
+    case BI_40M:  switchBand(7000000l);                                   break;
+    case BI_30M:  switchBand(10000000l);                                  break;
+    case BI_20M:  switchBand(14000000l);                                  break;
+    case BI_17M:  switchBand(18000000l);                                  break;
+    case BI_15M:  switchBand(21000000l);                                  break;
+    case BI_10M:  switchBand(28000000l);                                  break;
+    case BI_FRQ:  enterFreq();                                            break;
+    case BI_WPM:  setCwSpeed();                                           break;
+    case BI_TON:  setCwTone();                                            break;
   }
-  else if (!strcmp(b->text, BTN_VFOB)){
-    if (vfoActive == VFO_B)
-      fastTune();
-    else
-      switchVFO(VFO_B);
-  }
-  else if (!strcmp(b->text, "A=B"))
-    vfoReset();
-  else if (!strcmp(b->text, BTN_80M))
-    switchBand(3500000l);
-  else if (!strcmp(b->text, BTN_40M))
-    switchBand(7000000l);
-  else if (!strcmp(b->text, BTN_30M))
-    switchBand(10000000l);
-  else if (!strcmp(b->text, BTN_20M))
-    switchBand(14000000l);
-  else if (!strcmp(b->text, BTN_17M))
-    switchBand(18000000l);
-  else if (!strcmp(b->text, BTN_15M))
-    switchBand(21000000l);
-  else if (!strcmp(b->text, "13"))
-    switchBand(24800000l);
-  else if (!strcmp(b->text, BTN_10M))
-    switchBand(28000000l);  
-  else if (!strcmp(b->text, BTN_FRQ))
-    enterFreq();
-  else if (!strcmp(b->text, BTN_WPM))
-    setCwSpeed();
-  else if (!strcmp(b->text, BTN_TON))
-    setCwTone();
 }
 
 void  checkTouch(){
@@ -779,7 +784,6 @@ void  checkTouch(){
   /* //debug code
   Serial.print(ts_point.x); Serial.print(' ');Serial.println(ts_point.y);
   */
-  int total = sizeof(btn_set)/sizeof(struct Button);
   for (int i = 0; i < MAX_BUTTONS; i++){
     struct Button b;
     memcpy_P(&b, btn_set + i, sizeof(struct Button));
@@ -787,9 +791,11 @@ void  checkTouch(){
     int x2 = b.x + b.w;
     int y2 = b.y + b.h;
 
-    if (b.x < ts_point.x && ts_point.x < x2 && 
-      b.y < ts_point.y && ts_point.y < y2)
-          doCommand(&b);
+    if (b.x < ts_point.x && ts_point.x < x2 &&
+      b.y < ts_point.y && ts_point.y < y2){
+        doCommand(i, &b);
+        break;
+    }
   }
 }
 
@@ -825,9 +831,10 @@ void doCommands(){
     btnState = btnDown();
     if (btnState){
       struct Button b;
-      memcpy_P(&b, btn_set + select/10, sizeof(struct Button));
-    
-      doCommand(&b);
+      uint8_t idx = select / 10; // positional index into btn_set[] — see BI_* constants
+      memcpy_P(&b, btn_set + idx, sizeof(struct Button));
+
+      doCommand(idx, &b);
 
       //unfocus the buttons
       drawFocus(select/10, DISPLAY_BLUE);
