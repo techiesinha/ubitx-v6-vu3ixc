@@ -7,9 +7,10 @@ on:
 
 jobs:
   release:
-    # Only run when a version bump PR is merged
+    # Only run when a version bump PR merged by the repo owner
     if: |
       github.event.pull_request.merged == true &&
+      github.event.pull_request.merged_by.login == github.repository_owner &&
       startsWith(github.event.pull_request.title, 'Chore: bump firmware version to')
     runs-on: ubuntu-latest
     permissions:
