@@ -28,3 +28,29 @@ jobs:
           sketch-paths: .
           platforms: |
             - name: arduino:avr
+          enable-deltas-report: true
+          sketches-report-path: sketches-report
+
+      - name: Publish size report to job summary
+        run: |
+          REPORT=$(cat sketches-report/sketches-report.json)
+
+          FLASH_USED=$(echo "$REPORT" | python3 -c "import sys,json; r=json.load(sys.stdin); s=[x for x in r[0]['sizes'] if x['name']=='Flash'][0]; print(s['current']['absolute'])")
+          FLASH_MAX=$(echo  "$REPORT" | python3 -c "import sys,json; r=json.load(sys.stdin); s=[x for x in r[0]['sizes'] if x['name']=='Flash'][0]; print(s['maximum'])")
+          FLASH_PCT=$(echo  "$REPORT" | python3 -c "import sys,json; r=json.load(sys.stdin); s=[x for x in r[0]['sizes'] if x['name']=='Flash'][0]; print(round(s['current']['relative'],1))")
+
+          RAM_USED=$(echo   "$REPORT" | python3 -c "import sys,json; r=json.load(sys.stdin); s=[x for x in r[0]['sizes'] if x['name']=='RAM'][0]; print(s['current']['absolute'])")
+          RAM_MAX=$(echo    "$REPORT" | python3 -c "import sys,json; r=json.load(sys.stdin); s=[x for x in r[0]['sizes'] if x['name']=='RAM'][0]; print(s['maximum'])")
+          RAM_PCT=$(echo    "$REPORT" | python3 -c "import sys,json; r=json.load(sys.stdin); s=[x for x in r[0]['sizes'] if x['name']=='RAM'][0]; print(round(s['current']['relative'],1))")
+
+          FLASH_FREE=$((FLASH_MAX - FLASH_USED))
+          RAM_FREE=$((RAM_MAX - RAM_USED))
+
+          cat >> $GITHUB_STEP_SUMMARY << EOF
+          ## Build Size Report
+
+          | | Used | Free | Maximum | % Used |
+          |---|---|---|---|---|
+          | **Flash** | ${FLASH_USED} bytes | ${FLASH_FREE} bytes | ${FLASH_MAX} bytes | ${FLASH_PCT}% |
+          | **RAM** | ${RAM_USED} bytes | ${RAM_FREE} bytes | ${RAM_MAX} bytes | ${RAM_PCT}% |
+          EOF
