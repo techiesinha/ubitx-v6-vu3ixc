@@ -1,0 +1,53 @@
+name: Create Release
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+jobs:
+  release:
+    # Only run when a version bump PR is merged
+    if: |
+      github.event.pull_request.merged == true &&
+      startsWith(github.event.pull_request.title, 'Chore: bump firmware version to')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.UBITXV6_VERSION_BUMP_TOKEN }}
+
+      - name: Read version from ubitx.h
+        id: version
+        run: |
+          VERSION=$(grep -oP '(?<=#define FIRMWARE_VERSION "v)[^"]+' ubitx.h)
+          echo "version=v$VERSION" >> $GITHUB_OUTPUT
+          echo "Releasing version: v$VERSION"
+
+      - name: Check tag does not already exist
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          if git rev-parse "$VERSION" >/dev/null 2>&1; then
+            echo "Tag $VERSION already exists — release already created. Skipping."
+            exit 0
+          fi
+
+      - name: Create immutable tag
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git tag "${{ steps.version.outputs.version }}"
+          git push origin "${{ steps.version.outputs.version }}"
+
+      - name: Create GitHub Release with auto-generated notes
+        run: |
+          gh release create "${{ steps.version.outputs.version }}" \
+            --title "${{ steps.version.outputs.version }}" \
+            --generate-notes \
+            --verify-tag
+        env:
+          GH_TOKEN: ${{ secrets.UBITXV6_VERSION_BUMP_TOKEN }}

@@ -113,9 +113,4 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.UBITXV6_VERSION_BUMP_TOKEN }}
 
-      - name: Create git tag
-        run: |
-          git tag "${{ steps.bump.outputs.new_version }}"
-          git push origin "${{ steps.bump.outputs.new_version }}"
-        env:
-          GH_TOKEN: ${{ secrets.UBITXV6_VERSION_BUMP_TOKEN }}
+      # Tag and GitHub Release are created by create-release.yml when this PR is merged.
