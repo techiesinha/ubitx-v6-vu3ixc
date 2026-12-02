@@ -28,7 +28,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-          token: ${{ secrets.GITHUB_TOKEN }}
+          token: ${{ secrets.UBITXV6_VERSION_BUMP_TOKEN }}
 
       - name: Bump version in ubitx.h
         id: bump
