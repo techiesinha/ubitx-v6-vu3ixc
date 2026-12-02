@@ -65,6 +65,10 @@ jobs:
 
           # Update ubitx.h — replace whatever is there with the correct new version
           CURRENT_IN_FILE=$(grep -oP '(?<=#define FIRMWARE_VERSION "v)[^"]+' ubitx.h)
+          if [ -z "$CURRENT_IN_FILE" ]; then
+            echo "ERROR: FIRMWARE_VERSION define not found in ubitx.h — cannot stamp version."
+            exit 1
+          fi
           sed -i "s/#define FIRMWARE_VERSION \"v${CURRENT_IN_FILE}\"/#define FIRMWARE_VERSION \"v${NEW}\"/" ubitx.h
 
           echo "new_version=v$NEW" >> $GITHUB_OUTPUT
