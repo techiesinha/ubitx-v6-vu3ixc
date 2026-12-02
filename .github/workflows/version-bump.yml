@@ -25,7 +25,7 @@ jobs:
           echo "ERROR: Only the repository owner can trigger a version bump."
           exit 1
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
           token: ${{ secrets.UBITXV6_VERSION_BUMP_TOKEN }}
