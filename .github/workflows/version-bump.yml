@@ -72,6 +72,10 @@ jobs:
           # Escape dots so they match literally, not as regex wildcards
           CURRENT_ESCAPED="${CURRENT_IN_FILE//./\\.}"
           sed -i "s/#define FIRMWARE_VERSION \"v${CURRENT_ESCAPED}\"/#define FIRMWARE_VERSION \"v${NEW}\"/" ubitx.h
+          grep -q "FIRMWARE_VERSION \"v${NEW}\"" ubitx.h || {
+            echo "ERROR: sed did not update ubitx.h — pattern did not match."
+            exit 1
+          }
 
           echo "new_version=v$NEW" >> $GITHUB_OUTPUT
 
