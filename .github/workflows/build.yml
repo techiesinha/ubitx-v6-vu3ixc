@@ -34,6 +34,7 @@ jobs:
           sketches-report-path: sketches-report
 
       - name: Publish size report to job summary
+        continue-on-error: true
         run: |
           REPORT_FILE=$(find sketches-report -name "*.json" | head -1)
           if [ -z "$REPORT_FILE" ]; then
@@ -63,6 +64,9 @@ if 'compilations' in sketch:
     if not compilations:
         print("ERROR: compilations array is empty in report JSON", file=sys.stderr)
         sys.exit(1)
+    if 'sizes' not in compilations[0]:
+        print("ERROR: 'sizes' key missing from first compilation in report JSON", file=sys.stderr)
+        sys.exit(1)
     sizes = compilations[0]['sizes']
 elif 'sizes' in sketch:
     sizes = sketch['sizes']
@@ -79,8 +83,15 @@ def get_size(name):
         print(f"ERROR: 'current' missing for {name} in report JSON", file=sys.stderr)
         sys.exit(1)
     # Field names vary across compile-sketches versions
-    used = s['current'].get('absolute', s['current'].get('bytes', 0))
-    pct  = round(s['current'].get('relative', s['current'].get('percentage', 0)), 1)
+    used = s['current'].get('absolute', s['current'].get('bytes'))
+    if used is None:
+        print(f"ERROR: no 'absolute' or 'bytes' key in current for {name}", file=sys.stderr)
+        sys.exit(1)
+    pct_raw = s['current'].get('relative', s['current'].get('percentage'))
+    if pct_raw is None:
+        print(f"ERROR: no 'relative' or 'percentage' key in current for {name}", file=sys.stderr)
+        sys.exit(1)
+    pct = round(pct_raw, 1)
     maxi = s.get('maximum')
     if maxi is None:
         print(f"ERROR: 'maximum' missing for {name} in report JSON", file=sys.stderr)
