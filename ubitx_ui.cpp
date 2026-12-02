@@ -82,7 +82,7 @@ const struct Button keypad[MAX_KEYS] PROGMEM = {
   {0, 80, 60, 36,  "1", "1"},
   {64, 80, 60, 36, "2", "2"},
   {128, 80, 60, 36, "3", "3"},
-  {192, 80, 60, 36,  "", ""},
+  {192, 80, 60, 36,  "#", "#"},        /* REMOVE: lock feature — restore "", "" */
   {256, 80, 60, 36,  KEY_OK, "K"},
 
   {0, 120, 60, 36,  "4", "4"},
@@ -94,7 +94,7 @@ const struct Button keypad[MAX_KEYS] PROGMEM = {
   {0, 160, 60, 36,  "7", "7"},
   {64, 160, 60, 36, "8", "8"},
   {128, 160, 60, 36, "9", "9"},
-  {192, 160, 60, 36,  "", ""},
+  {192, 160, 60, 36,  "*", "*"},        /* REMOVE: lock feature — restore "", "" */
   {256, 160, 60, 36,  KEY_CANCEL, "C"},
 };
 
@@ -364,78 +364,107 @@ void fastTune(){
   }// end of the event loop
 }
 
-void enterFreq(){
-  //force the display to refresh everything
-  //display all the buttons
-  int f;
-  
-  for (int i = 0; i < MAX_KEYS; i++){
+void enterFreq() {
+  for (uint8_t i = 0; i < MAX_KEYS; i++){
     struct Button b;
     memcpy_P(&b, keypad + i, sizeof(struct Button));
     btnDraw(&b);
   }
 
-  int cursor_pos = 0;
+  uint8_t cursor_pos = 0;
+  uint16_t pinColor = DISPLAY_WHITE;             /* REMOVE: lock feature */
   memset(c, 0, sizeof(c));
-  f = frequency / 1000l;
 
   while(1){
-
     checkCAT();
     if(!readTouch())
       continue;
-      
     scaleTouch(&ts_point);
 
-    int total = sizeof(btn_set)/sizeof(struct Button);
-    for (int i = 0; i < MAX_KEYS; i++){
+    for (uint8_t i = 0; i < MAX_KEYS; i++){
       struct Button b;
       memcpy_P(&b, keypad + i, sizeof(struct Button));
-
       int x2 = b.x + b.w;
       int y2 = b.y + b.h;
-  
-      if (b.x < ts_point.x && ts_point.x < x2 && 
-        b.y < ts_point.y && ts_point.y < y2){
-          if (!strcmp(b.text, KEY_OK)){
+      if (!(b.x < ts_point.x && ts_point.x < x2 && b.y < ts_point.y && ts_point.y < y2))
+        continue;
+
+      switch (i) {
+        case 14: guiUpdate(); return;            // KEY_CANCEL
+
+        case 9:                                  // KEY_BACK
+          c[cursor_pos] = 0;
+          if (cursor_pos > 0) cursor_pos--;
+          c[cursor_pos] = 0;
+          pinColor = DISPLAY_WHITE;              /* REMOVE: lock feature */
+          break;
+
+        case 4:                                  // KEY_OK
+          if (lockOn){                           /* REMOVE: lock feature */
+            if (cursor_pos == 4){
+              byte d[4];
+              for (uint8_t j = 0; j < 4; j++) d[j] = c[j] - '0';
+              if (lockCheckPin(d)){ lockUnlock(); guiUpdate(); return; }
+              pinColor = DISPLAY_RED;
+            }
+          } else if (c[0] == '#' && cursor_pos == 11){  /* REMOVE: lock feature */
+            byte od[4], nd[4];
+            for (uint8_t j = 0; j < 4; j++) od[j] = c[j+1] - '0';
+            for (uint8_t j = 0; j < 4; j++) nd[j] = c[j+6] - '0';
+            if (lockCheckPin(od)){ lockSavePin(nd); pinColor = DISPLAY_GREEN; }
+            else pinColor = DISPLAY_RED;
+          } else {
             long f = atol(c);
             if(30000 >= f && f > 100){
               frequency = f * 1000l;
               setFrequency(frequency);
-              if (vfoActive == VFO_A)
-                vfoA = frequency;
-              else
-                vfoB = frequency;
+              if (vfoActive == VFO_A) vfoA = frequency;
+              else vfoB = frequency;
               saveVFOs();
             }
-            guiUpdate();
-            return;
+            guiUpdate(); return;
           }
-          else if (!strcmp(b.text, KEY_BACK)){
-            c[cursor_pos] = 0;
-            if (cursor_pos > 0)
-              cursor_pos--;      
-            c[cursor_pos] = 0;
+          break;
+
+        case 3:                                  /* # — REMOVE: lock feature */
+          if (!lockOn && (cursor_pos == 0 || (c[0] == '#' && cursor_pos == 10))){
+            c[cursor_pos++] = '#'; c[cursor_pos] = 0;
           }
-          else if (!strcmp(b.text, KEY_CANCEL)){
-            guiUpdate();
-            return;
+          break;
+
+        case 13:                                 /* * — REMOVE: lock feature */
+          if (c[0] == '#' && cursor_pos == 5){
+            c[cursor_pos++] = '*'; c[cursor_pos] = 0;
           }
-          else if('0' <= b.text[0] && b.text[0] <= '9'){
-            c[cursor_pos++] = b.text[0];
-            c[cursor_pos] = 0;
+          break;
+
+        default:                                 // digit buttons
+          if (lockOn){                           /* REMOVE: lock feature */
+            if (cursor_pos < 4){ c[cursor_pos++] = b.text[0]; c[cursor_pos] = 0; }
+          } else if (c[0] == '#'){               /* REMOVE: lock feature */
+            if ((cursor_pos >= 1 && cursor_pos <= 4) || (cursor_pos >= 6 && cursor_pos <= 9)){
+              c[cursor_pos++] = b.text[0]; c[cursor_pos] = 0;
+            }
+          } else {
+            c[cursor_pos++] = b.text[0]; c[cursor_pos] = 0;
           }
-        }
+          break;
+      }
+      break;  // hit found — stop scanning remaining buttons
     } // end of the button scanning loop
-    strcpy(b, c);
-    strcat(b, STR_KHZ);
-    displayText(b, 0, 42, 320, 30, DISPLAY_WHITE, DISPLAY_NAVY, DISPLAY_NAVY);
+
+    if (lockOn || c[0] == '#')                   /* REMOVE: lock feature */
+      displayText(c, 0, 42, 320, 30, pinColor, DISPLAY_NAVY, DISPLAY_NAVY);
+    else {
+      strcpy(b, c);
+      strcat(b, STR_KHZ);
+      displayText(b, 0, 42, 320, 30, DISPLAY_WHITE, DISPLAY_NAVY, DISPLAY_NAVY);
+    }
     // cppcheck-suppress blockingDelay
     delay(300);
     while(readTouch())
       checkCAT();
   } // end of event loop : while(1)
-  
 }
 
 void drawCWStatus(){
@@ -797,6 +826,7 @@ void  checkTouch(){
         break;
     }
   }
+  lockHandleCallsignTap(ts_point.x, ts_point.y);  /* REMOVE: lock feature */
 }
 
 //returns true if the button is pressed

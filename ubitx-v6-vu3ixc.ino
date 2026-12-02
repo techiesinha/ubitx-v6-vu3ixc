@@ -755,6 +755,7 @@ void initSettings(){
   }
 
   initCallsign();
+  initLock();   /* REMOVE: lock feature */
 }
 
 void initPorts(){
@@ -823,10 +824,13 @@ void setup()
 byte flasher = 0;
 boolean wastouched = false;
 
-void loop(){ 
+void loop(){
+
+  /* REMOVE: lock feature — delete the next two lines */
+  if (lockOn) { checkLockTouch(); return; }
 
   if (cwMode)
-    cwKeyer(); 
+    cwKeyer();
   else if (!txCAT)
     checkPTT();
     

@@ -83,6 +83,7 @@ void drawCallsign(void) {
 
   /* Background NAVY matches the fill done by drawCWStatus() — no extra screen refresh. */
   displayRawText(textToDisplay, textX, 210, DISPLAY_LIGHTGREY, DISPLAY_NAVY);
+  drawLockOverlay();  /* REMOVE: lock feature */
 }
 
 void setupCallsign(void) {
