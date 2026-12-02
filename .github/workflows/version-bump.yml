@@ -1,0 +1,87 @@
+name: Auto Version Bump
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+jobs:
+  version-bump:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Check for code file changes
+        id: code-changes
+        run: |
+          FILES=$(git diff --name-only HEAD~1 HEAD | grep -E '\.(cpp|h|ino)$' || true)
+          if [ -z "$FILES" ]; then
+            echo "changed=false" >> $GITHUB_OUTPUT
+            echo "No .cpp/.h/.ino files changed — skipping version bump."
+          else
+            echo "changed=true" >> $GITHUB_OUTPUT
+            echo "Code files changed:"
+            echo "$FILES"
+          fi
+
+      - name: Determine bump type from branch prefix
+        if: steps.code-changes.outputs.changed == 'true'
+        id: bump-type
+        run: |
+          BRANCH="${{ github.event.pull_request.head.ref }}"
+          echo "Merged branch: $BRANCH"
+          if [[ "$BRANCH" =~ ^feature- ]]; then
+            echo "type=minor" >> $GITHUB_OUTPUT
+          elif [[ "$BRANCH" =~ ^(bug-|chore-) ]]; then
+            echo "type=patch" >> $GITHUB_OUTPUT
+          else
+            echo "type=none" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Bump version in ubitx.h
+        if: steps.code-changes.outputs.changed == 'true' && steps.bump-type.outputs.type != 'none'
+        id: bump
+        run: |
+          CURRENT=$(grep -oP '(?<=#define FIRMWARE_VERSION "v)[^"]+' ubitx.h)
+          echo "Current version: v$CURRENT"
+
+          IFS='.' read -r MAJOR MINOR PATCH <<< "$CURRENT"
+          PATCH=${PATCH:-0}
+
+          if [ "${{ steps.bump-type.outputs.type }}" = "minor" ]; then
+            MINOR=$((MINOR + 1))
+            PATCH=0
+          else
+            PATCH=$((PATCH + 1))
+          fi
+
+          # Omit patch segment when it is 0 to keep display clean (e.g. v6.3 not v6.3.0)
+          if [ "$PATCH" = "0" ]; then
+            NEW="${MAJOR}.${MINOR}"
+          else
+            NEW="${MAJOR}.${MINOR}.${PATCH}"
+          fi
+
+          echo "New version: v$NEW"
+          sed -i "s/#define FIRMWARE_VERSION \"v${CURRENT}\"/#define FIRMWARE_VERSION \"v${NEW}\"/" ubitx.h
+          echo "new_version=v$NEW" >> $GITHUB_OUTPUT
+
+      - name: Commit version bump and create tag
+        if: steps.code-changes.outputs.changed == 'true' && steps.bump-type.outputs.type != 'none'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add ubitx.h
+          git commit \
+            -m "Chore: bump firmware version to ${{ steps.bump.outputs.new_version }}" \
+            -m "Auto-bumped on merge of PR #${{ github.event.pull_request.number }} (${{ github.event.pull_request.title }})."
+          git tag "${{ steps.bump.outputs.new_version }}"
+          git push
+          git push --tags
