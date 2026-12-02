@@ -33,7 +33,8 @@ jobs:
 
       - name: Publish size report to job summary
         run: |
-          REPORT=$(cat sketches-report/sketches-report.json)
+          REPORT_FILE=$(find sketches-report -name "*.json" | head -1)
+          REPORT=$(cat "$REPORT_FILE")
 
           FLASH_USED=$(echo "$REPORT" | python3 -c "import sys,json; r=json.load(sys.stdin); s=[x for x in r[0]['sizes'] if x['name']=='Flash'][0]; print(s['current']['absolute'])")
           FLASH_MAX=$(echo  "$REPORT" | python3 -c "import sys,json; r=json.load(sys.stdin); s=[x for x in r[0]['sizes'] if x['name']=='Flash'][0]; print(s['maximum'])")
