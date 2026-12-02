@@ -64,19 +64,29 @@ jobs:
           # All PRs merged since the last release share this version.
           sed -i "s/| — |/| ${{ steps.bump.outputs.new_version }} |/g" README.md
 
-      - name: Create branch and open PR
+      - name: Create branch, commit and push
         run: |
+          set -e
           VERSION="${{ steps.bump.outputs.new_version }}"
           BRANCH="chore/version-bump-${VERSION}"
 
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+
           git checkout -b "$BRANCH"
+          echo "On branch: $(git branch --show-current)"
+
           git add ubitx.h README.md
           git commit \
             -m "Chore: bump firmware version to ${VERSION}" \
             -m "Manual ${{ inputs.bump_type }} bump via workflow_dispatch."
-          git push origin "$BRANCH"
+
+          git push --set-upstream origin "$BRANCH"
+
+      - name: Open PR
+        run: |
+          VERSION="${{ steps.bump.outputs.new_version }}"
+          BRANCH="chore/version-bump-${VERSION}"
 
           gh pr create \
             --title "Chore: bump firmware version to ${VERSION}" \
@@ -92,7 +102,7 @@ jobs:
 
           ## Testing
           - Steps performed: Triggered manually via workflow_dispatch
-          - Result: Version bumped, README placeholders updated, tag will be created on merge
+          - Result: Version bumped, README placeholders updated
 
           ## Checklist
           - [x] No firmware behaviour changed
@@ -103,7 +113,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.UBITXV6_VERSION_BUMP_TOKEN }}
 
-      - name: Create tag after PR is opened
+      - name: Create git tag
         run: |
           git tag "${{ steps.bump.outputs.new_version }}"
           git push origin "${{ steps.bump.outputs.new_version }}"
