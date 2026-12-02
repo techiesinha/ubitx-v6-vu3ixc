@@ -38,24 +38,41 @@ jobs:
             echo "ERROR: No size report JSON found in sketches-report/ — cannot publish build summary."
             exit 1
           fi
-          REPORT=$(cat "$REPORT_FILE")
+          export REPORT_FILE
 
-          FLASH_USED=$(echo "$REPORT" | python3 -c "import sys,json; r=json.load(sys.stdin); s=[x for x in r[0]['sizes'] if x['name']=='Flash'][0]; print(s['current']['absolute'])")
-          FLASH_MAX=$(echo  "$REPORT" | python3 -c "import sys,json; r=json.load(sys.stdin); s=[x for x in r[0]['sizes'] if x['name']=='Flash'][0]; print(s['maximum'])")
-          FLASH_PCT=$(echo  "$REPORT" | python3 -c "import sys,json; r=json.load(sys.stdin); s=[x for x in r[0]['sizes'] if x['name']=='Flash'][0]; print(round(s['current']['relative'],1))")
+          python3 << 'PYEOF'
+import json, os
 
-          RAM_USED=$(echo   "$REPORT" | python3 -c "import sys,json; r=json.load(sys.stdin); s=[x for x in r[0]['sizes'] if x['name']=='RAM'][0]; print(s['current']['absolute'])")
-          RAM_MAX=$(echo    "$REPORT" | python3 -c "import sys,json; r=json.load(sys.stdin); s=[x for x in r[0]['sizes'] if x['name']=='RAM'][0]; print(s['maximum'])")
-          RAM_PCT=$(echo    "$REPORT" | python3 -c "import sys,json; r=json.load(sys.stdin); s=[x for x in r[0]['sizes'] if x['name']=='RAM'][0]; print(round(s['current']['relative'],1))")
+with open(os.environ['REPORT_FILE']) as f:
+    r = json.load(f)
 
-          FLASH_FREE=$((FLASH_MAX - FLASH_USED))
-          RAM_FREE=$((RAM_MAX - RAM_USED))
+# Top level may be a list of sketches or a single sketch dict
+sketch = r[0] if isinstance(r, list) else r
 
-          cat >> $GITHUB_STEP_SUMMARY << EOF
-          ## Build Size Report
+# Sizes may be directly on sketch or nested under compilations
+if 'compilations' in sketch:
+    sizes = sketch['compilations'][0]['sizes']
+else:
+    sizes = sketch['sizes']
 
-          | | Used | Free | Maximum | % Used |
-          |---|---|---|---|---|
-          | **Flash** | ${FLASH_USED} bytes | ${FLASH_FREE} bytes | ${FLASH_MAX} bytes | ${FLASH_PCT}% |
-          | **RAM** | ${RAM_USED} bytes | ${RAM_FREE} bytes | ${RAM_MAX} bytes | ${RAM_PCT}% |
-          EOF
+def get_size(name):
+    s = next(x for x in sizes if x['name'] == name)
+    # Field names vary across compile-sketches versions
+    used = s['current'].get('absolute', s['current'].get('bytes', 0))
+    pct  = round(s['current'].get('relative', s['current'].get('percentage', 0)), 1)
+    maxi = s.get('maximum', 0)
+    free = maxi - used
+    return used, free, maxi, pct
+
+flash_used, flash_free, flash_max, flash_pct = get_size('Flash')
+ram_used,   ram_free,   ram_max,   ram_pct   = get_size('RAM')
+
+with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
+    f.write(f"""## Build Size Report
+
+| | Used | Free | Maximum | % Used |
+|---|---|---|---|---|
+| **Flash** | {flash_used} bytes | {flash_free} bytes | {flash_max} bytes | {flash_pct}% |
+| **RAM** | {ram_used} bytes | {ram_free} bytes | {ram_max} bytes | {ram_pct}% |
+""")
+PYEOF
