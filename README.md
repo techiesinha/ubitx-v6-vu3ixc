@@ -4,6 +4,9 @@ uBitx v6.3.1 Arduino sketch — VU3IXC fork
 ![Firmware](https://img.shields.io/github/v/tag/techiesinha/ubitx-v6-vu3ixc?label=firmware&color=blue)
 ![License](https://img.shields.io/github/license/techiesinha/ubitx-v6-vu3ixc)
 ![Last Commit](https://img.shields.io/github/last-commit/techiesinha/ubitx-v6-vu3ixc)
+![Radio](https://img.shields.io/badge/radio-uBitx%20v6-red)
+![Platform](https://img.shields.io/badge/platform-Arduino%20Nano-teal)
+![MCU](https://img.shields.io/badge/MCU-ATmega328P-green)
 
 IMPORTANT: It will compile only if you place this in the Arduino's own sketch directory! This is because of the restricted places that the Arduino searches for its include files (the headers).
 
