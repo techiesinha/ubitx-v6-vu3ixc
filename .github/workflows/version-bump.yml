@@ -69,7 +69,9 @@ jobs:
             echo "ERROR: FIRMWARE_VERSION define not found in ubitx.h — cannot stamp version."
             exit 1
           fi
-          sed -i "s/#define FIRMWARE_VERSION \"v${CURRENT_IN_FILE}\"/#define FIRMWARE_VERSION \"v${NEW}\"/" ubitx.h
+          # Escape dots so they match literally, not as regex wildcards
+          CURRENT_ESCAPED="${CURRENT_IN_FILE//./\\.}"
+          sed -i "s/#define FIRMWARE_VERSION \"v${CURRENT_ESCAPED}\"/#define FIRMWARE_VERSION \"v${NEW}\"/" ubitx.h
 
           echo "new_version=v$NEW" >> $GITHUB_OUTPUT
 
