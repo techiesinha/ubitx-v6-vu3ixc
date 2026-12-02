@@ -1,0 +1,78 @@
+name: Create Release
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+jobs:
+  release:
+    # Only run when a version bump PR merged by the repo owner
+    if: |
+      github.event.pull_request.merged == true &&
+      github.event.pull_request.merged_by.login == github.repository_owner &&
+      startsWith(github.event.pull_request.title, 'Chore: bump firmware version to')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.UBITXV6_VERSION_BUMP_TOKEN }}
+
+      - name: Extract version from PR title
+        id: version
+        run: |
+          # PR title is set by version-bump.yml and is the reliable source of truth.
+          # Avoids a manual ubitx.h edit producing the wrong tag.
+          VERSION=$(echo "${{ github.event.pull_request.title }}" | grep -oP 'v[0-9]+\.[0-9]+(\.[0-9]+)?')
+          if [ -z "$VERSION" ]; then
+            echo "ERROR: Could not extract version from PR title: ${{ github.event.pull_request.title }}"
+            exit 1
+          fi
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "Releasing version: $VERSION"
+
+      - name: Check tag does not already exist
+        id: check_tag
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          if git rev-parse "$VERSION" >/dev/null 2>&1; then
+            echo "Tag $VERSION already exists — skipping tag creation."
+            echo "exists=true" >> $GITHUB_OUTPUT
+          else
+            echo "exists=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Check release does not already exist
+        id: check_release
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          if gh release view "$VERSION" >/dev/null 2>&1; then
+            echo "Release $VERSION already exists — skipping release creation."
+            echo "exists=true" >> $GITHUB_OUTPUT
+          else
+            echo "exists=false" >> $GITHUB_OUTPUT
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.UBITXV6_VERSION_BUMP_TOKEN }}
+
+      - name: Create immutable tag
+        if: steps.check_tag.outputs.exists != 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git tag "${{ steps.version.outputs.version }}"
+          git push origin "${{ steps.version.outputs.version }}"
+
+      - name: Create GitHub Release with auto-generated notes
+        if: steps.check_release.outputs.exists != 'true'
+        run: |
+          gh release create "${{ steps.version.outputs.version }}" \
+            --title "${{ steps.version.outputs.version }}" \
+            --generate-notes \
+            --verify-tag
+        env:
+          GH_TOKEN: ${{ secrets.UBITXV6_VERSION_BUMP_TOKEN }}

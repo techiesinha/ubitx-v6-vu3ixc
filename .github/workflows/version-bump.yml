@@ -31,13 +31,20 @@ jobs:
           fetch-depth: 0
           token: ${{ secrets.UBITXV6_VERSION_BUMP_TOKEN }}
 
-      - name: Bump version in ubitx.h
+      - name: Bump version from latest git tag
         id: bump
         run: |
-          CURRENT=$(grep -oP '(?<=#define FIRMWARE_VERSION "v)[^"]+' ubitx.h)
-          echo "Current version: v$CURRENT"
+          # Source of truth is the latest git tag, not ubitx.h
+          CURRENT=$(git tag --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+' | head -1)
+          if [ -z "$CURRENT" ]; then
+            echo "No existing tag found — defaulting to v6.2"
+            CURRENT="v6.2"
+          fi
+          echo "Latest tag: $CURRENT"
 
-          IFS='.' read -r MAJOR MINOR PATCH <<< "$CURRENT"
+          # Strip leading v
+          VERSION="${CURRENT#v}"
+          IFS='.' read -r MAJOR MINOR PATCH <<< "$VERSION"
           PATCH=${PATCH:-0}
 
           if [ "${{ inputs.bump_type }}" = "minor" ]; then
@@ -55,7 +62,21 @@ jobs:
           fi
 
           echo "New version: v$NEW"
-          sed -i "s/#define FIRMWARE_VERSION \"v${CURRENT}\"/#define FIRMWARE_VERSION \"v${NEW}\"/" ubitx.h
+
+          # Update ubitx.h — replace whatever is there with the correct new version
+          CURRENT_IN_FILE=$(grep -oP '(?<=#define FIRMWARE_VERSION "v)[^"]+' ubitx.h)
+          if [ -z "$CURRENT_IN_FILE" ]; then
+            echo "ERROR: FIRMWARE_VERSION define not found in ubitx.h — cannot stamp version."
+            exit 1
+          fi
+          # Escape dots so they match literally, not as regex wildcards
+          CURRENT_ESCAPED="${CURRENT_IN_FILE//./\\.}"
+          sed -i "s/#define FIRMWARE_VERSION \"v${CURRENT_ESCAPED}\"/#define FIRMWARE_VERSION \"v${NEW}\"/" ubitx.h
+          grep -q "FIRMWARE_VERSION \"v${NEW}\"" ubitx.h || {
+            echo "ERROR: sed did not update ubitx.h — pattern did not match."
+            exit 1
+          }
+
           echo "new_version=v$NEW" >> $GITHUB_OUTPUT
 
       - name: Stamp all pending README rows with new version
@@ -81,12 +102,22 @@ jobs:
             -m "Chore: bump firmware version to ${VERSION}" \
             -m "Manual ${{ inputs.bump_type }} bump via workflow_dispatch."
 
-          git push --set-upstream origin "$BRANCH"
+          # Force push — safe for this bot-only branch.
+          # If the branch already exists (re-run before merging), the existing
+          # open PR updates automatically with the new diff; no duplicate PR.
+          git push --set-upstream origin "$BRANCH" --force
 
       - name: Open PR
         run: |
           VERSION="${{ steps.bump.outputs.new_version }}"
           BRANCH="chore-version-bump-${VERSION}"
+
+          # Skip if a PR is already open for this branch (re-run scenario).
+          EXISTING=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$EXISTING" ]; then
+            echo "PR #$EXISTING already exists for $BRANCH — branch updated via force push, skipping PR creation."
+            exit 0
+          fi
 
           gh pr create \
             --title "Chore: bump firmware version to ${VERSION}" \
@@ -113,9 +144,4 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.UBITXV6_VERSION_BUMP_TOKEN }}
 
-      - name: Create git tag
-        run: |
-          git tag "${{ steps.bump.outputs.new_version }}"
-          git push origin "${{ steps.bump.outputs.new_version }}"
-        env:
-          GH_TOKEN: ${{ secrets.UBITXV6_VERSION_BUMP_TOKEN }}
+      # Tag and GitHub Release are created by create-release.yml when this PR is merged.
