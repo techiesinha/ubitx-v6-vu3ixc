@@ -68,7 +68,7 @@ jobs:
         run: |
           set -e
           VERSION="${{ steps.bump.outputs.new_version }}"
-          BRANCH="chore/version-bump-${VERSION}"
+          BRANCH="chore-version-bump-${VERSION}"
 
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -86,7 +86,7 @@ jobs:
       - name: Open PR
         run: |
           VERSION="${{ steps.bump.outputs.new_version }}"
-          BRANCH="chore/version-bump-${VERSION}"
+          BRANCH="chore-version-bump-${VERSION}"
 
           gh pr create \
             --title "Chore: bump firmware version to ${VERSION}" \
