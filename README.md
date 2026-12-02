@@ -1,6 +1,11 @@
 # ubitxv6
 uBitx v6.3.1 Arduino sketch — VU3IXC fork
 
+![Firmware](https://img.shields.io/github/v/tag/techiesinha/ubitx-v6-vu3ixc?label=firmware&color=blue)
+![Flash](https://img.shields.io/badge/flash-28172%20bytes%20(91%25)-orange)
+![License](https://img.shields.io/github/license/techiesinha/ubitx-v6-vu3ixc)
+![Last Commit](https://img.shields.io/github/last-commit/techiesinha/ubitx-v6-vu3ixc)
+
 IMPORTANT: It will compile only if you place this in the Arduino's own sketch directory! This is because of the restricted places that the Arduino searches for its include files (the headers).
 
 - Refactored to remove dependencies on any library except the standard Arduino libraries of SPI, I2C, EEPROM, etc.
