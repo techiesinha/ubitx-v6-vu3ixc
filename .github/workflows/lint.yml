@@ -5,10 +5,14 @@ on:
     paths:
       - '.github/workflows/**.yml'
       - '.github/scripts/**.py'
+      - '**.cpp'
+      - '**.h'
+      - '**.ino'
+      - '.cppcheck-rules/**.xml'
 
 jobs:
-  actionlint:
-    name: lint-workflows-and-scripts
+  lint-yaml-and-python:
+    name: lint-yaml-and-python
     runs-on: ubuntu-latest
 
     steps:
@@ -24,3 +28,29 @@ jobs:
           for f in .github/scripts/*.py; do
             python3 -m py_compile "$f" && echo "OK: $f" || exit 1
           done
+
+  lint-firmware:
+    name: lint-check-firmware
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: install-cppcheck
+        run: sudo apt-get install -y cppcheck
+
+      - name: run-cppcheck
+        run: |
+          cppcheck --error-exitcode=1 --enable=warning,performance \
+            --inline-suppr \
+            --suppress=missingIncludeSystem \
+            --suppress=unusedFunction \
+            --suppress=blockingDelay:nano_gui.cpp \
+            --suppress=singleCharVariable:ubitx_ui.cpp \
+            --suppress=singleCharVariable:nano_gui.cpp \
+            --suppress=singleCharVariable:nano_gui.h \
+            --suppress=singleCharVariable:setup.cpp \
+            --suppress=singleCharVariable:ubitx.h \
+            -DPROGMEM= -DEEMEM= \
+            --rule-file=.cppcheck-rules/arduino-antipatterns.xml \
+            *.cpp *.h *.ino
