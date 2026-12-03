@@ -51,7 +51,7 @@ if [ -n "$staged_yml" ]; then
     echo "[yaml-check] Checking YAML syntax..."
     fail=0
     for f in $staged_yml; do
-      err=$($PYTHON_CMD -c "import sys, yaml; yaml.safe_load(open(sys.argv[1]).read())" "$f" 2>&1)
+      err=$(git show :"$f" | $PYTHON_CMD -c "import sys, yaml; yaml.safe_load(sys.stdin.read())" 2>&1)
       if [ $? -ne 0 ]; then
         echo "[yaml-check] SYNTAX ERROR in $f: $err"
         fail=1
