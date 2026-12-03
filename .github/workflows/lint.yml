@@ -16,5 +16,11 @@ jobs:
 
       - name: Run actionlint
         run: |
-          bash <(curl -Ls https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash)
+          bash <(curl -Ls https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash) 1.7.12
           ./actionlint
+
+      - name: Check Python syntax
+        run: |
+          for f in .github/scripts/*.py; do
+            python3 -m py_compile "$f" && echo "OK: $f" || exit 1
+          done

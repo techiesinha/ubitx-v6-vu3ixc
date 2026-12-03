@@ -73,7 +73,7 @@ jobs:
             }
 
             // No unfilled placeholder comments
-            if (/<!--(.|\n)*?-->/.test(body)) {
+            if (/<!--[\s\S]*?-->/.test(body)) {
               errors.push('PR body still contains unfilled <!-- --> placeholder comments. Fill in all sections.');
             }
 
