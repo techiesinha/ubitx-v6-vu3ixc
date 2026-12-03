@@ -1,4 +1,4 @@
-name: Label PR from Branch Prefix
+name: Labeler
 
 on:
   pull_request:
@@ -6,7 +6,7 @@ on:
 
 jobs:
   apply-label:
-    name: Apply label from branch prefix
+    name: apply-label-from-branch-prefix
     runs-on: ubuntu-latest
     permissions:
       pull-requests: write

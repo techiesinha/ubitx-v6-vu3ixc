@@ -6,7 +6,7 @@ on:
 
 jobs:
   check-blocking-labels:
-    name: No blocking labels present
+    name: no-blocking-labels-present
     runs-on: ubuntu-latest
 
     steps:

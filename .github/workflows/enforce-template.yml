@@ -1,4 +1,4 @@
-name: Enforce PR Description
+name: Enforce PR
 
 on:
   pull_request:
@@ -6,7 +6,7 @@ on:
 
 jobs:
   check-pr-description:
-    name: PR title and body follow template
+    name: pr-description-follows-template
     runs-on: ubuntu-latest
 
     steps:

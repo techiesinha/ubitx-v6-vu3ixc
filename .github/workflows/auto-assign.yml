@@ -1,4 +1,4 @@
-name: Auto-assign PR to Author
+name: Auto-assign
 
 on:
   pull_request:
@@ -6,7 +6,7 @@ on:
 
 jobs:
   assign-pr-to-author:
-    name: Assign PR to author
+    name: assign-pr-to-author
     runs-on: ubuntu-latest
     permissions:
       pull-requests: write

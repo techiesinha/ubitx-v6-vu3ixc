@@ -1,4 +1,4 @@
-name: Enforce Branch Naming Convention
+name: Enforce Branch
 
 on:
   pull_request:
@@ -6,7 +6,7 @@ on:
 
 jobs:
   check-branch-name:
-    name: Branch name follows convention
+    name: branch-name-follows-convention
     runs-on: ubuntu-latest
 
     steps:
