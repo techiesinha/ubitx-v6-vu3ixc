@@ -9,7 +9,7 @@ jobs:
     name: assign-pr-to-author
     runs-on: ubuntu-latest
     permissions:
-      pull-requests: write
+      issues: write
 
     steps:
       - name: assign-to-author
