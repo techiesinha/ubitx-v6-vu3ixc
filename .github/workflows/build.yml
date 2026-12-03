@@ -28,7 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Compile sketch
+      - name: compile-sketch
         uses: arduino/compile-sketches@v1
         with:
           fqbn: arduino:avr:nano:cpu=atmega328old
@@ -38,20 +38,17 @@ jobs:
           enable-deltas-report: true
           sketches-report-path: sketches-report
 
-      - name: Publish size report to job summary
+      - name: publish-size-report
         continue-on-error: true
         run: |
-          echo "=== sketches-report directory ==="
-          find sketches-report -type f | sort
           REPORT_FILE=$(find sketches-report -name "*.json" | head -1)
           if [ -z "$REPORT_FILE" ]; then
-            echo "ERROR: No size report JSON found in sketches-report/ — cannot publish build summary."
+            echo "ERROR: No size report JSON found in sketches-report/"
             exit 1
           fi
-          echo "Using report file: $REPORT_FILE"
           python3 .github/scripts/build_report.py "$REPORT_FILE"
 
-      - name: Update flash/RAM size badges
+      - name: update-size-badges
         if: github.event_name == 'push'
         continue-on-error: true
         run: |

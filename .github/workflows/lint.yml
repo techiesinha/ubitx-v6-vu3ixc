@@ -8,18 +8,18 @@ on:
 
 jobs:
   actionlint:
-    name: lint-workflow-files
+    name: lint-workflows-and-scripts
     runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v5
 
-      - name: Run actionlint
+      - name: run-actionlint
         run: |
           bash <(curl -Ls https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash) 1.7.12
           ./actionlint
 
-      - name: Check Python syntax
+      - name: check-python-syntax
         run: |
           for f in .github/scripts/*.py; do
             python3 -m py_compile "$f" && echo "OK: $f" || exit 1

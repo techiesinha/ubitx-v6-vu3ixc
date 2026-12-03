@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Check branch name prefix
+      - name: check-branch-name
         env:
           BRANCH: ${{ github.head_ref }}
         run: |

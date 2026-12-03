@@ -3,58 +3,41 @@ import json, os, sys
 with open(sys.argv[1]) as f:
     r = json.load(f)
 
-if isinstance(r, list):
-    if not r:
-        print("ERROR: report JSON is an empty list", file=sys.stderr)
-        sys.exit(1)
-    sketch = r[0]
-else:
-    sketch = r
+boards = r.get('boards', []) if isinstance(r, dict) else []
+if not boards:
+    print("ERROR: 'boards' key missing or empty in report JSON", file=sys.stderr)
+    sys.exit(1)
 
-if 'compilations' in sketch:
-    compilations = sketch['compilations']
-    if not compilations:
-        print("ERROR: compilations array is empty in report JSON", file=sys.stderr)
-        sys.exit(1)
-    if 'sizes' not in compilations[0]:
-        print("ERROR: 'sizes' key missing from first compilation in report JSON", file=sys.stderr)
-        sys.exit(1)
-    sizes = compilations[0]['sizes']
-elif 'sizes' in sketch:
-    sizes = sketch['sizes']
-else:
-    print("ERROR: report JSON has neither 'compilations' nor 'sizes' key", file=sys.stderr)
-    print(f"DEBUG top-level type: {type(r).__name__}", file=sys.stderr)
-    print(f"DEBUG sketch keys: {list(sketch.keys()) if isinstance(sketch, dict) else repr(sketch)}", file=sys.stderr)
-    print(f"DEBUG full JSON:\n{json.dumps(r, indent=2)[:2000]}", file=sys.stderr)
+sketches = boards[0].get('sketches', [])
+if not sketches:
+    print("ERROR: 'sketches' key missing or empty in boards[0]", file=sys.stderr)
+    sys.exit(1)
+
+sizes = sketches[0].get('sizes', [])
+if not sizes:
+    print("ERROR: 'sizes' key missing or empty in sketches[0]", file=sys.stderr)
     sys.exit(1)
 
 def get_size(name):
     s = next((x for x in sizes if x['name'] == name), None)
     if s is None:
-        print(f"ERROR: '{name}' not found in sizes array", file=sys.stderr)
+        available = [x['name'] for x in sizes]
+        print(f"ERROR: '{name}' not found in sizes. Available: {available}", file=sys.stderr)
         sys.exit(1)
-    if 'current' not in s:
-        print(f"ERROR: 'current' missing for {name} in report JSON", file=sys.stderr)
-        sys.exit(1)
-    used = s['current'].get('absolute', s['current'].get('bytes'))
+    current = s.get('current', {})
+    used = current.get('absolute')
     if used is None:
-        print(f"ERROR: no 'absolute' or 'bytes' key in current for {name}", file=sys.stderr)
+        print(f"ERROR: 'current.absolute' missing for {name}", file=sys.stderr)
         sys.exit(1)
-    pct_raw = s['current'].get('relative', s['current'].get('percentage'))
-    if pct_raw is None:
-        print(f"ERROR: no 'relative' or 'percentage' key in current for {name}", file=sys.stderr)
-        sys.exit(1)
-    pct = round(pct_raw, 1)
+    pct = round(current.get('relative', 0), 1)
     maxi = s.get('maximum')
     if maxi is None:
-        print(f"ERROR: 'maximum' missing for {name} in report JSON", file=sys.stderr)
+        print(f"ERROR: 'maximum' missing for {name}", file=sys.stderr)
         sys.exit(1)
-    free = maxi - used
-    return used, free, maxi, pct
+    return used, maxi - used, maxi, pct
 
-flash_used, flash_free, flash_max, flash_pct = get_size('Flash')
-ram_used,   ram_free,   ram_max,   ram_pct   = get_size('RAM')
+flash_used, flash_free, flash_max, flash_pct = get_size('flash')
+ram_used,   ram_free,   ram_max,   ram_pct   = get_size('RAM for global variables')
 
 with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
     f.write(f"""## Build Size Report

@@ -3,24 +3,26 @@ import json, os, sys
 with open(sys.argv[1]) as f:
     r = json.load(f)
 
-sketch = r[0] if isinstance(r, list) else r
+boards = r.get('boards', []) if isinstance(r, dict) else []
+if not boards:
+    print("Could not find 'boards' in report — skipping badge update.")
+    sys.exit(0)
 
-if 'compilations' in sketch:
-    sizes = sketch['compilations'][0]['sizes'] if sketch['compilations'] else []
-else:
-    sizes = sketch.get('sizes', [])
+sketches = boards[0].get('sketches', [])
+sizes = sketches[0].get('sizes', []) if sketches else []
 
 def get_size(name):
     s = next((x for x in sizes if x['name'] == name), None)
     if s is None:
         return None, None, None
-    used = s['current'].get('absolute', s['current'].get('bytes', 0))
-    pct  = round(s['current'].get('relative', s['current'].get('percentage', 0)), 1)
+    current = s.get('current', {})
+    used = current.get('absolute')
+    pct  = round(current.get('relative', 0), 1)
     maxi = s.get('maximum', 0)
     return used, maxi, pct
 
-flash_used, flash_max, flash_pct = get_size('Flash')
-ram_used,   ram_max,   ram_pct   = get_size('RAM')
+flash_used, flash_max, flash_pct = get_size('flash')
+ram_used,   ram_max,   ram_pct   = get_size('RAM for global variables')
 
 if flash_used is None or ram_used is None:
     print("Could not extract sizes — skipping badge update.")
