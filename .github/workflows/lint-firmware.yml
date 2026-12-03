@@ -16,16 +16,25 @@ jobs:
       - uses: actions/checkout@v5
 
       - name: install-cppcheck
-        run: sudo apt-get install -y cppcheck
+        run: sudo apt-get install -y --no-install-recommends cppcheck
 
       - name: run-cppcheck
+        timeout-minutes: 3
         run: |
           # --rule-file (PCRE regex rules) was removed in cppcheck 2.0.
           # Custom Arduino rules (blockingDelay, singleCharVariable, arduinoStringClass)
           # are enforced by the pre-commit hook via .cppcheck-rules/arduino-antipatterns.xml.
+          #
+          # --max-configs=1 prevents configuration explosion: without Arduino framework
+          # headers, cppcheck tries to analyse every #ifdef combination, which is
+          # exponential and causes the job to hang for 10+ minutes.
+          # --suppress=missingInclude silences the cascade of "unknown symbol" noise
+          # that follows from missing Arduino/Wire/EEPROM headers.
           cppcheck --error-exitcode=1 --enable=warning,performance \
             --inline-suppr \
             --suppress=missingIncludeSystem \
+            --suppress=missingInclude \
             --suppress=unusedFunction \
+            --max-configs=1 \
             -DPROGMEM= -DEEMEM= \
             ./*.cpp ./*.h ./*.ino
