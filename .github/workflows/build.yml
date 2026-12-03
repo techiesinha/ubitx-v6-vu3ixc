@@ -7,17 +7,21 @@ on:
       - '**.ino'
       - '**.cpp'
       - '**.h'
+      - '.github/workflows/build.yml'
   pull_request:
     branches: [main]
     paths:
       - '**.ino'
       - '**.cpp'
       - '**.h'
+      - '.github/workflows/build.yml'
 
 jobs:
   compile:
     name: Compile sketch
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - uses: actions/checkout@v5
@@ -33,30 +37,165 @@ jobs:
           sketches-report-path: sketches-report
 
       - name: Publish size report to job summary
+        continue-on-error: true
         run: |
           REPORT_FILE=$(find sketches-report -name "*.json" | head -1)
           if [ -z "$REPORT_FILE" ]; then
             echo "ERROR: No size report JSON found in sketches-report/ — cannot publish build summary."
             exit 1
           fi
-          REPORT=$(cat "$REPORT_FILE")
+          export REPORT_FILE
 
-          FLASH_USED=$(echo "$REPORT" | python3 -c "import sys,json; r=json.load(sys.stdin); s=[x for x in r[0]['sizes'] if x['name']=='Flash'][0]; print(s['current']['absolute'])")
-          FLASH_MAX=$(echo  "$REPORT" | python3 -c "import sys,json; r=json.load(sys.stdin); s=[x for x in r[0]['sizes'] if x['name']=='Flash'][0]; print(s['maximum'])")
-          FLASH_PCT=$(echo  "$REPORT" | python3 -c "import sys,json; r=json.load(sys.stdin); s=[x for x in r[0]['sizes'] if x['name']=='Flash'][0]; print(round(s['current']['relative'],1))")
+          python3 << 'PYEOF'
+import json, os, sys
 
-          RAM_USED=$(echo   "$REPORT" | python3 -c "import sys,json; r=json.load(sys.stdin); s=[x for x in r[0]['sizes'] if x['name']=='RAM'][0]; print(s['current']['absolute'])")
-          RAM_MAX=$(echo    "$REPORT" | python3 -c "import sys,json; r=json.load(sys.stdin); s=[x for x in r[0]['sizes'] if x['name']=='RAM'][0]; print(s['maximum'])")
-          RAM_PCT=$(echo    "$REPORT" | python3 -c "import sys,json; r=json.load(sys.stdin); s=[x for x in r[0]['sizes'] if x['name']=='RAM'][0]; print(round(s['current']['relative'],1))")
+with open(os.environ['REPORT_FILE']) as f:
+    r = json.load(f)
 
-          FLASH_FREE=$((FLASH_MAX - FLASH_USED))
-          RAM_FREE=$((RAM_MAX - RAM_USED))
+if isinstance(r, list):
+    if not r:
+        print("ERROR: report JSON is an empty list", file=sys.stderr)
+        sys.exit(1)
+    sketch = r[0]
+else:
+    sketch = r
 
-          cat >> $GITHUB_STEP_SUMMARY << EOF
-          ## Build Size Report
+if 'compilations' in sketch:
+    compilations = sketch['compilations']
+    if not compilations:
+        print("ERROR: compilations array is empty in report JSON", file=sys.stderr)
+        sys.exit(1)
+    if 'sizes' not in compilations[0]:
+        print("ERROR: 'sizes' key missing from first compilation in report JSON", file=sys.stderr)
+        sys.exit(1)
+    sizes = compilations[0]['sizes']
+elif 'sizes' in sketch:
+    sizes = sketch['sizes']
+else:
+    print("ERROR: report JSON has neither 'compilations' nor 'sizes' key", file=sys.stderr)
+    sys.exit(1)
 
-          | | Used | Free | Maximum | % Used |
-          |---|---|---|---|---|
-          | **Flash** | ${FLASH_USED} bytes | ${FLASH_FREE} bytes | ${FLASH_MAX} bytes | ${FLASH_PCT}% |
-          | **RAM** | ${RAM_USED} bytes | ${RAM_FREE} bytes | ${RAM_MAX} bytes | ${RAM_PCT}% |
-          EOF
+def get_size(name):
+    s = next((x for x in sizes if x['name'] == name), None)
+    if s is None:
+        print(f"ERROR: '{name}' not found in sizes array", file=sys.stderr)
+        sys.exit(1)
+    if 'current' not in s:
+        print(f"ERROR: 'current' missing for {name} in report JSON", file=sys.stderr)
+        sys.exit(1)
+    used = s['current'].get('absolute', s['current'].get('bytes'))
+    if used is None:
+        print(f"ERROR: no 'absolute' or 'bytes' key in current for {name}", file=sys.stderr)
+        sys.exit(1)
+    pct_raw = s['current'].get('relative', s['current'].get('percentage'))
+    if pct_raw is None:
+        print(f"ERROR: no 'relative' or 'percentage' key in current for {name}", file=sys.stderr)
+        sys.exit(1)
+    pct = round(pct_raw, 1)
+    maxi = s.get('maximum')
+    if maxi is None:
+        print(f"ERROR: 'maximum' missing for {name} in report JSON", file=sys.stderr)
+        sys.exit(1)
+    free = maxi - used
+    return used, free, maxi, pct
+
+flash_used, flash_free, flash_max, flash_pct = get_size('Flash')
+ram_used,   ram_free,   ram_max,   ram_pct   = get_size('RAM')
+
+with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
+    f.write(f"""## Build Size Report
+
+| | Used | Free | Maximum | % Used |
+|---|---|---|---|---|
+| **Flash** | {flash_used} bytes | {flash_free} bytes | {flash_max} bytes | {flash_pct}% |
+| **RAM** | {ram_used} bytes | {ram_free} bytes | {ram_max} bytes | {ram_pct}% |
+""")
+PYEOF
+
+      - name: Update flash/RAM size badges
+        if: github.event_name == 'push'
+        continue-on-error: true
+        run: |
+          REPORT_FILE=$(find sketches-report -name "*.json" | head -1)
+          if [ -z "$REPORT_FILE" ]; then
+            echo "No report file — skipping badge update."
+            exit 0
+          fi
+          export REPORT_FILE
+
+          # Extract sizes and write badge JSON to /tmp (outside git working tree)
+          python3 << 'PYEOF'
+import json, os, sys
+
+with open(os.environ['REPORT_FILE']) as f:
+    r = json.load(f)
+
+sketch = r[0] if isinstance(r, list) else r
+
+if 'compilations' in sketch:
+    sizes = sketch['compilations'][0]['sizes'] if sketch['compilations'] else []
+else:
+    sizes = sketch.get('sizes', [])
+
+def get_size(name):
+    s = next((x for x in sizes if x['name'] == name), None)
+    if s is None: return None, None, None
+    used = s['current'].get('absolute', s['current'].get('bytes', 0))
+    pct  = round(s['current'].get('relative', s['current'].get('percentage', 0)), 1)
+    maxi = s.get('maximum', 0)
+    return used, maxi, pct
+
+flash_used, flash_max, flash_pct = get_size('Flash')
+ram_used,   ram_max,   ram_pct   = get_size('RAM')
+
+if flash_used is None or ram_used is None:
+    print("Could not extract sizes — skipping badge update.")
+    sys.exit(0)
+
+def flash_color(pct):
+    if pct < 85: return 'green'
+    if pct < 92: return 'yellow'
+    if pct < 96: return 'orange'
+    return 'red'
+
+def ram_color(pct):
+    if pct < 60: return 'green'
+    if pct < 75: return 'yellow'
+    if pct < 85: return 'orange'
+    return 'red'
+
+with open('/tmp/flash.json', 'w') as f:
+    json.dump({"schemaVersion": 1, "label": "flash",
+               "message": f"{flash_used}B / {flash_max}B ({flash_pct}%)",
+               "color": flash_color(flash_pct)}, f)
+with open('/tmp/ram.json', 'w') as f:
+    json.dump({"schemaVersion": 1, "label": "RAM",
+               "message": f"{ram_used}B / {ram_max}B ({ram_pct}%)",
+               "color": ram_color(ram_pct)}, f)
+
+print(f"Flash: {flash_used}B / {flash_max}B ({flash_pct}%)")
+print(f"RAM:   {ram_used}B / {ram_max}B ({ram_pct}%)")
+PYEOF
+
+          # Switch to the badges branch (create orphan if it does not exist yet)
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git fetch origin badges 2>/dev/null; true
+
+          if git rev-parse --verify origin/badges >/dev/null 2>&1; then
+            git checkout -b badges --track origin/badges
+          else
+            git checkout --orphan badges
+            git rm -rf . 2>/dev/null || true
+          fi
+
+          cp /tmp/flash.json flash.json
+          cp /tmp/ram.json ram.json
+
+          git add flash.json ram.json
+          if git diff --staged --quiet; then
+            echo "Badge data unchanged — skipping commit."
+            exit 0
+          fi
+          git commit -m "chore: update size badges [skip ci]"
+          git push origin badges
