@@ -2,6 +2,8 @@
 uBitx v6.3.1 Arduino sketch — VU3IXC fork
 
 ![Build](https://img.shields.io/github/actions/workflow/status/techiesinha/ubitx-v6-vu3ixc/build.yml?label=build)
+![Flash](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/techiesinha/ubitx-v6-vu3ixc/badges/flash.json)
+![RAM](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/techiesinha/ubitx-v6-vu3ixc/badges/ram.json)
 ![Firmware](https://img.shields.io/github/v/tag/techiesinha/ubitx-v6-vu3ixc?label=firmware&color=blue)
 ![License](https://img.shields.io/github/license/techiesinha/ubitx-v6-vu3ixc)
 ![Last Commit](https://img.shields.io/github/last-commit/techiesinha/ubitx-v6-vu3ixc)
