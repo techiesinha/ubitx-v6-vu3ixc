@@ -35,4 +35,52 @@ if [ -n "$staged" ]; then
   fi
 fi
 
+# YAML syntax check on staged .yml/.yaml files
+staged_yml=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '\.ya?ml$')
+if [ -n "$staged_yml" ]; then
+  # Find a working python with pyyaml (Windows has python, Linux/Mac have python3)
+  PYTHON_CMD=""
+  for cmd in python3 python; do
+    if $cmd -c "import yaml" 2>/dev/null; then
+      PYTHON_CMD="$cmd"
+      break
+    fi
+  done
+
+  if [ -n "$PYTHON_CMD" ]; then
+    echo "[yaml-check] Checking YAML syntax..."
+    fail=0
+    for f in $staged_yml; do
+      err=$($PYTHON_CMD -c "import sys, yaml; yaml.safe_load(open(sys.argv[1]).read())" "$f" 2>&1)
+      if [ $? -ne 0 ]; then
+        echo "[yaml-check] SYNTAX ERROR in $f: $err"
+        fail=1
+      fi
+    done
+    if [ $fail -ne 0 ]; then
+      echo "[yaml-check] BLOCKED: fix YAML syntax errors before committing."
+      exit 1
+    fi
+    echo "[yaml-check] All YAML files valid."
+  else
+    echo "[yaml-check] WARNING: python with pyyaml not found — skipping YAML syntax check. Run: pip install pyyaml"
+  fi
+
+  # actionlint on staged workflow files
+  staged_workflows=$(git diff --cached --name-only --diff-filter=ACMR | grep '\.github/workflows/.*\.yml$')
+  if [ -n "$staged_workflows" ]; then
+    if command -v actionlint > /dev/null 2>&1; then
+      echo "[actionlint] Linting workflow files..."
+      # shellcheck disable=SC2086
+      if ! actionlint $staged_workflows; then
+        echo "[actionlint] BLOCKED: fix the above workflow issues before committing."
+        exit 1
+      fi
+      echo "[actionlint] All workflow files valid."
+    else
+      echo "[actionlint] WARNING: actionlint not installed — skipping. Install from https://github.com/rhysd/actionlint/releases"
+    fi
+  fi
+fi
+
 echo "[pre-commit] All checks passed."
