@@ -1,0 +1,26 @@
+name: Lint CI
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/**.yml'
+      - '.github/scripts/**.py'
+
+jobs:
+  lint-yaml-and-python:
+    name: lint-yaml-and-python
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: run-actionlint
+        run: |
+          bash <(curl -Ls https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash) 1.7.12
+          ./actionlint
+
+      - name: check-python-syntax
+        run: |
+          for f in .github/scripts/*.py; do
+            python3 -m py_compile "$f" && echo "OK: $f" || exit 1
+          done

@@ -1,0 +1,31 @@
+name: Lint Firmware
+
+on:
+  pull_request:
+    paths:
+      - '**.cpp'
+      - '**.h'
+      - '**.ino'
+
+jobs:
+  lint-check-firmware:
+    name: lint-check-firmware
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: install-cppcheck
+        run: sudo apt-get install -y cppcheck
+
+      - name: run-cppcheck
+        run: |
+          # --rule-file (PCRE regex rules) was removed in cppcheck 2.0.
+          # Custom Arduino rules (blockingDelay, singleCharVariable, arduinoStringClass)
+          # are enforced by the pre-commit hook via .cppcheck-rules/arduino-antipatterns.xml.
+          cppcheck --error-exitcode=1 --enable=warning,performance \
+            --inline-suppr \
+            --suppress=missingIncludeSystem \
+            --suppress=unusedFunction \
+            -DPROGMEM= -DEEMEM= \
+            *.cpp *.h *.ino

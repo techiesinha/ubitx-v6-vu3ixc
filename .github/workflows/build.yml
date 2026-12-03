@@ -59,6 +59,11 @@ jobs:
           fi
           python3 .github/scripts/update_badges.py "$REPORT_FILE"
 
+          if [ ! -f /tmp/flash.json ] || [ ! -f /tmp/ram.json ]; then
+            echo "Badge JSON not created by update_badges.py — skipping push."
+            exit 0
+          fi
+
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git fetch origin badges 2>/dev/null; true
