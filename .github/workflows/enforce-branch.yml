@@ -11,8 +11,9 @@ jobs:
 
     steps:
       - name: Check branch name prefix
+        env:
+          BRANCH: ${{ github.head_ref }}
         run: |
-          BRANCH="${{ github.head_ref }}"
           if [[ "$BRANCH" =~ ^(bug|feature|chore)-.+ ]]; then
             echo "Branch name '$BRANCH' is valid."
           else

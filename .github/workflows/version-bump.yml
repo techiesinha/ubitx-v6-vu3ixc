@@ -77,7 +77,7 @@ jobs:
             exit 1
           }
 
-          echo "new_version=v$NEW" >> $GITHUB_OUTPUT
+          echo "new_version=v$NEW" >> "$GITHUB_OUTPUT"
 
       - name: Stamp all pending README rows with new version
         run: |

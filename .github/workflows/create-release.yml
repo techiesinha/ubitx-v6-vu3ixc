@@ -24,15 +24,17 @@ jobs:
 
       - name: Extract version from PR title
         id: version
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
         run: |
           # PR title is set by version-bump.yml and is the reliable source of truth.
           # Avoids a manual ubitx.h edit producing the wrong tag.
-          VERSION=$(echo "${{ github.event.pull_request.title }}" | grep -oP 'v[0-9]+\.[0-9]+(\.[0-9]+)?')
+          VERSION=$(echo "$PR_TITLE" | grep -oP 'v[0-9]+\.[0-9]+(\.[0-9]+)?')
           if [ -z "$VERSION" ]; then
-            echo "ERROR: Could not extract version from PR title: ${{ github.event.pull_request.title }}"
+            echo "ERROR: Could not extract version from PR title: $PR_TITLE"
             exit 1
           fi
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "Releasing version: $VERSION"
 
       - name: Check tag does not already exist
@@ -41,9 +43,9 @@ jobs:
           VERSION="${{ steps.version.outputs.version }}"
           if git rev-parse "$VERSION" >/dev/null 2>&1; then
             echo "Tag $VERSION already exists — skipping tag creation."
-            echo "exists=true" >> $GITHUB_OUTPUT
+            echo "exists=true" >> "$GITHUB_OUTPUT"
           else
-            echo "exists=false" >> $GITHUB_OUTPUT
+            echo "exists=false" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Check release does not already exist
@@ -52,9 +54,9 @@ jobs:
           VERSION="${{ steps.version.outputs.version }}"
           if gh release view "$VERSION" >/dev/null 2>&1; then
             echo "Release $VERSION already exists — skipping release creation."
-            echo "exists=true" >> $GITHUB_OUTPUT
+            echo "exists=true" >> "$GITHUB_OUTPUT"
           else
-            echo "exists=false" >> $GITHUB_OUTPUT
+            echo "exists=false" >> "$GITHUB_OUTPUT"
           fi
         env:
           GH_TOKEN: ${{ secrets.UBITXV6_VERSION_BUMP_TOKEN }}
