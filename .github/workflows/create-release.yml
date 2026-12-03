@@ -7,6 +7,7 @@ on:
 
 jobs:
   release:
+    name: create-release
     # Only run when a version bump PR merged by the repo owner
     if: |
       github.event.pull_request.merged == true &&

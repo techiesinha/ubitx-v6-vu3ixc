@@ -12,7 +12,8 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - uses: actions/github-script@v8
+      - name: check-pr-description
+        uses: actions/github-script@v8
         with:
           script: |
             const body = context.payload.pull_request.body || '';

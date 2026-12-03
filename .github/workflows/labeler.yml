@@ -12,7 +12,8 @@ jobs:
       pull-requests: write
 
     steps:
-      - uses: actions/github-script@v8
+      - name: apply-label
+        uses: actions/github-script@v8
         with:
           script: |
             const branch = context.payload.pull_request.head.ref;

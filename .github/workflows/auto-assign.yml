@@ -12,7 +12,8 @@ jobs:
       pull-requests: write
 
     steps:
-      - uses: actions/github-script@v8
+      - name: assign-to-author
+        uses: actions/github-script@v8
         with:
           script: |
             await github.rest.issues.addAssignees({

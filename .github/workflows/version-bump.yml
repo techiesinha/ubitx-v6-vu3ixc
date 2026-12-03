@@ -137,7 +137,6 @@ jobs:
 
           ## Checklist
           - [x] No firmware behaviour changed
-          - [x] Compiled successfully (if any source files changed)
           - [x] README updated if needed" \
             --base main \
             --head "$BRANCH"
