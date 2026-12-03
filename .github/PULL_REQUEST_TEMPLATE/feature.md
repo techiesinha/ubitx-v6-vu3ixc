@@ -22,10 +22,8 @@
 ### Display / performance impact
 <!-- Does this add any new screen refresh or guiUpdate() calls? If so, justify. -->
 
-## Screenshots (Optional)
-| Before | After |
-|--------|-------|
-|        |       |
+## Evidence (Optional)
+<!-- Photo of the LCD or serial output showing the feature in action -->
 
 ## Testing
 - Radio:
@@ -34,10 +32,8 @@
 
 ## Checklist
 - [ ] New code is in its own file where possible, not patched into existing files
-- [ ] No magic numbers or magic strings — named `#define` constants used
-- [ ] No single-letter variable names
+- [ ] No magic numbers — named `#define` constants used
 - [ ] No additional `guiUpdate()` or screen-clear calls added
 - [ ] EEPROM addresses do not overlap with existing layout
-- [ ] Compiled successfully (no warnings treated as errors)
 - [ ] Tested on radio
-- [ ] README updated (Bugs Fixed / New Features sections)
+- [ ] README updated (New Features section)

@@ -16,6 +16,7 @@ on:
 
 jobs:
   compile:
+    name: Compile sketch
     runs-on: ubuntu-latest
 
     steps:

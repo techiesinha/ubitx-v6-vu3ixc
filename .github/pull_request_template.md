@@ -2,22 +2,20 @@
 <!-- One line: what this PR fixes -->
 
 ## Bug
-<!-- What goes wrong? -->
+<!-- What goes wrong? Be specific — which screen, which mode, what the radio does wrong. -->
 
 ### Steps to reproduce
 1. 
 2. 
 
 ## Cause
-<!-- Why it happens: file, function, values -->
+<!-- Why it happens: which file, function, and what value or condition triggers it -->
 
 ## Fix
-<!-- What changed and why -->
+<!-- What changed and why it resolves the problem -->
 
-## Screenshots (Optional)
-| Before | After |
-|---|---|
-|  |  |
+## Evidence (Optional)
+<!-- Photo of the LCD, serial monitor output, or anything that shows the before/after -->
 
 ## Testing
 - Radio:
@@ -26,6 +24,4 @@
 
 ## Checklist
 - [ ] One fix per commit
-- [ ] Commit has summary and description
-- [ ] Compiled successfully
 - [ ] Tested on radio
