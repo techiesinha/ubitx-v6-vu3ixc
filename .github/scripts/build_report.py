@@ -24,6 +24,9 @@ elif 'sizes' in sketch:
     sizes = sketch['sizes']
 else:
     print("ERROR: report JSON has neither 'compilations' nor 'sizes' key", file=sys.stderr)
+    print(f"DEBUG top-level type: {type(r).__name__}", file=sys.stderr)
+    print(f"DEBUG sketch keys: {list(sketch.keys()) if isinstance(sketch, dict) else repr(sketch)}", file=sys.stderr)
+    print(f"DEBUG full JSON:\n{json.dumps(r, indent=2)[:2000]}", file=sys.stderr)
     sys.exit(1)
 
 def get_size(name):

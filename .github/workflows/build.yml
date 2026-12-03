@@ -41,11 +41,14 @@ jobs:
       - name: Publish size report to job summary
         continue-on-error: true
         run: |
+          echo "=== sketches-report directory ==="
+          find sketches-report -type f | sort
           REPORT_FILE=$(find sketches-report -name "*.json" | head -1)
           if [ -z "$REPORT_FILE" ]; then
             echo "ERROR: No size report JSON found in sketches-report/ — cannot publish build summary."
             exit 1
           fi
+          echo "Using report file: $REPORT_FILE"
           python3 .github/scripts/build_report.py "$REPORT_FILE"
 
       - name: Update flash/RAM size badges
