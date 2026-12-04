@@ -72,10 +72,9 @@ inline int  analogRead(int)   { return 0; }
 inline void tone(int, int) {}
 inline void noTone(int) {}
 
-// --- ultoa (not in POSIX; defined in avr-libc and MinGW) ---
-// Conditionally define only if not already provided by stdlib.
-#ifndef _ULTOA_DEFINED_
-#define _ULTOA_DEFINED_
+// --- ultoa: MinGW (Windows) already provides it in stdlib.h ---
+// Only define for non-Windows POSIX (Linux/macOS) where avr-libc's version is absent.
+#ifndef _WIN32
 static inline char* ultoa(unsigned long val, char* buf, int base) {
     if (base == 16) sprintf(buf, "%lx", val);
     else             sprintf(buf, "%lu", val);

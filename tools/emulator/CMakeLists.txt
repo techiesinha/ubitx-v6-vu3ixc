@@ -12,7 +12,12 @@ find_package(SDL2 REQUIRED)
 set(FW "${CMAKE_SOURCE_DIR}/../..")
 
 # The .ino file is plain C++ — tell CMake to compile it as such.
-set_source_files_properties("${FW}/ubitx-v6-vu3ixc.ino" PROPERTIES LANGUAGE CXX)
+# LANGUAGE CXX selects the right compiler; COMPILE_FLAGS adds -x c++ so
+# MinGW's g++ doesn't mistake the unknown extension for a linker input.
+set_source_files_properties("${FW}/ubitx-v6-vu3ixc.ino" PROPERTIES
+    LANGUAGE CXX
+    COMPILE_FLAGS "-x c++"
+)
 
 # ---------------------------------------------------------------------------
 # Executable
@@ -39,7 +44,14 @@ target_include_directories(ubitx_emulator PRIVATE
 # ---------------------------------------------------------------------------
 # Link SDL2
 # ---------------------------------------------------------------------------
-target_link_libraries(ubitx_emulator PRIVATE ${SDL2_LIBRARIES})
+# SDL2_LIBRARIES includes SDL2main which expects main() to be renamed SDL_main().
+# We supply our own entry point, so link only the core SDL2 library.
+if(TARGET SDL2::SDL2)
+    target_link_libraries(ubitx_emulator PRIVATE SDL2::SDL2)
+else()
+    # MinGW: mingw32 must precede SDL2 for correct entry-point resolution.
+    target_link_libraries(ubitx_emulator PRIVATE mingw32 SDL2)
+endif()
 
 # ---------------------------------------------------------------------------
 # Compiler flags
@@ -47,6 +59,10 @@ target_link_libraries(ubitx_emulator PRIVATE ${SDL2_LIBRARIES})
 if(MSVC)
     target_compile_definitions(ubitx_emulator PRIVATE _CRT_SECURE_NO_WARNINGS)
 else()
+    # Force-include pgmspace shim so PROGMEM is defined before any firmware header.
+    target_compile_options(ubitx_emulator PRIVATE
+        -include "${CMAKE_SOURCE_DIR}/include/avr/pgmspace.h"
+    )
     # Suppress warnings from firmware headers (const-cast in PROGMEM font arrays, etc.)
     target_compile_options(ubitx_emulator PRIVATE
         -Wno-write-strings

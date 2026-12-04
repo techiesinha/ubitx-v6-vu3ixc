@@ -36,6 +36,17 @@ int digitalRead(int pin) {
 }
 
 // ---------------------------------------------------------------------------
+// ultoa — MinGW declares it deprecated in stdlib.h but provides no linkable
+// symbol. Define it here so ubitx_ui.cpp can link.
+// ---------------------------------------------------------------------------
+
+extern "C" char* ultoa(unsigned long val, char* buf, int radix) {
+    if (radix == 16) sprintf(buf, "%lx", val);
+    else             sprintf(buf, "%lu", val);
+    return buf;
+}
+
+// ---------------------------------------------------------------------------
 // Encoder setup (encoder.cpp not compiled, so we provide it here)
 // ---------------------------------------------------------------------------
 
