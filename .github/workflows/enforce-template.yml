@@ -51,7 +51,7 @@ jobs:
             const errors = [];
 
             // PR title must match branch prefix
-            if (!title.startsWith(expectedTitlePrefix + ' ')) {
+            if (!title.toLowerCase().startsWith(expectedTitlePrefix.toLowerCase() + ' ')) {
               errors.push(`PR title must start with "${expectedTitlePrefix} " (with a space) for a ${branch.split('-')[0]}- branch.`);
             }
 
