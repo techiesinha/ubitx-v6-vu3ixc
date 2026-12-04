@@ -74,13 +74,17 @@ else()
 endif()
 
 if(WIN32)
-    # Works with CMake ≥ 3.21; silently skips on older versions.
-    if(CMAKE_VERSION VERSION_GREATER_EQUAL "3.21")
-        add_custom_command(TARGET ubitx_emulator POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different
-                $<TARGET_RUNTIME_DLLS:ubitx_emulator>
-                $<TARGET_FILE_DIR:ubitx_emulator>
-            COMMAND_EXPAND_LISTS
-        )
-    endif()
+    # sdl2-compat (MSYS2) wraps SDL3, so both SDL2.dll and SDL3.dll must sit
+    # next to the exe. Derive the bin path from SDL2_INCLUDE_DIRS.
+    get_filename_component(_sdl2_inc_parent "${SDL2_INCLUDE_DIRS}" PATH)
+    get_filename_component(_sdl2_prefix     "${_sdl2_inc_parent}"  PATH)
+    foreach(_dll SDL2.dll SDL3.dll)
+        if(EXISTS "${_sdl2_prefix}/bin/${_dll}")
+            add_custom_command(TARGET ubitx_emulator POST_BUILD
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                    "${_sdl2_prefix}/bin/${_dll}"
+                    $<TARGET_FILE_DIR:ubitx_emulator>
+            )
+        endif()
+    endforeach()
 endif()
