@@ -1,5 +1,5 @@
 # uBitxV6 (Firmware)
-uBitx v6.3.1 Arduino sketch, VU3IXC fork
+Arduino firmware for the uBitx v6 HF transceiver, VU3IXC fork
 
 ![Build](https://img.shields.io/github/actions/workflow/status/techiesinha/ubitx-v6-vu3ixc/build.yml?label=build)
 ![Flash](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/techiesinha/ubitx-v6-vu3ixc/badges/flash.json)
@@ -13,7 +13,7 @@ uBitx v6.3.1 Arduino sketch, VU3IXC fork
 
 A maintained fork of the original uBitx v6 firmware, actively developed to make the
 radio more reliable and useful for everyday operation.
-Contributions are welcome. See CONTRIBUTING.md.
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 **What this fork adds:**
 - Operator callsign displayed permanently in the status bar
@@ -38,12 +38,16 @@ This is released under GPL v3 license.
 
 ---
 
-## Flashing the Firmware
+<details>
+<summary>Flashing the Firmware</summary>
 
 ### What you need
-- Arduino IDE (download from [arduino.cc](https://www.arduino.cc/en/software))
+
+```
+- Arduino IDE    arduino.cc/en/software
 - USB cable (USB-A to USB-B mini) to connect to the Raduino
-- The firmware source for the version you want (see Tags on this repo)
+- Firmware source for the version you want (see Tags on this repo)
+```
 
 ### Steps
 
@@ -79,9 +83,9 @@ This is released under GPL v3 license.
 | `avrdude: stk500_recv(): programmer is not responding` | Wrong bootloader selected | Switch to ATmega328P **(Old Bootloader)** |
 | `avrdude: ser_open(): can't open device` | Wrong COM port or driver missing | Check Device Manager, install CH340 driver if needed |
 
----
+</details>
 
-## Optimizations
+---
 
 <details>
 <summary>Firmware Optimizations</summary>
@@ -100,8 +104,6 @@ This is released under GPL v3 license.
 </details>
 
 ---
-
-## Bugs Fixed
 
 <details>
 <summary>Bugs Fixed</summary>
@@ -126,8 +128,6 @@ This is released under GPL v3 license.
 </details>
 
 ---
-
-## New Features
 
 <details>
 <summary>Features</summary>
