@@ -17,7 +17,7 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           git fetch --depth=1 origin "$BASE_SHA"
-          if git diff --name-only "$BASE_SHA" HEAD | grep -qE '^\.github/(workflows/.*\.yml|scripts/.*\.py)$'; then
+          if grep -qE '^\.github/(workflows/.*\.yml|scripts/.*\.py)$' < <(git diff --name-only "$BASE_SHA" HEAD); then
             echo "run=true" >> "$GITHUB_OUTPUT"
           else
             echo "run=false" >> "$GITHUB_OUTPUT"
@@ -26,9 +26,7 @@ jobs:
 
       - name: run-actionlint
         if: steps.changes.outputs.run == 'true'
-        run: |
-          bash <(curl -Ls https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash) 1.7.12
-          ./actionlint
+        uses: rhysd/actionlint@v1.7.12
 
       - name: check-python-syntax
         if: steps.changes.outputs.run == 'true'
