@@ -20,6 +20,53 @@ The window is 640×480 pixels — an exact 2× scale of the radio's 320×240 dis
 
 ---
 
+## Architecture: abstraction layers
+
+The emulator is built on three explicit contracts. Each layer only knows about the one immediately below it.
+
+```
+main.cpp
+  │  knows only: setup() and loop() exist
+  ↓
+ubitx-v6-vu3ixc.ino  (+ ubitx_ui.cpp, callsign.cpp, ...)
+  │  knows only: the drawing functions declared in nano_gui.h exist
+  ↓
+nano_gui.h
+  │  the seam — declares displayText, displayFillrect, displayChar, etc.
+  ↓
+nano_gui_sdl.cpp
+     implements those functions using SDL2 instead of SPI hardware
+```
+
+**`main.cpp` is the emulator's only entry point.**
+It declares two symbols and calls them:
+
+```cpp
+extern void setup();
+extern void loop();
+
+int main() {
+    setup();
+    while (true) { loop(); }
+}
+```
+
+That is the entire contract between the emulator and the firmware. What runs inside `setup()` and `loop()` is completely opaque to `main.cpp`.
+
+**`nano_gui.h` is the display seam.**
+The firmware UI code calls the functions declared there. On hardware, `nano_gui.cpp` implements them by sending SPI commands to the ILI9341 chip. In the emulator, `nano_gui_sdl.cpp` implements them by writing pixels into an SDL2 window. The UI code has no idea which implementation it got.
+
+**What this means for future changes:**
+
+- Replace the entire UI engine inside the `.ino` with something else — the emulator picks it up with zero changes, because `main.cpp` still just calls `setup()` and `loop()`.
+- Change which files `ubitx-v6-vu3ixc.ino` delegates to — no emulator change needed as long as those files draw through `nano_gui.h`.
+- Add a new drawing primitive to `nano_gui.h` — `nano_gui_sdl.cpp` must implement it or the build breaks.
+- Change the signature of an existing drawing primitive in `nano_gui.h` — both `nano_gui.cpp` (hardware) and `nano_gui_sdl.cpp` (emulator) must be updated.
+
+The emulator is not isolated from the UI code — it compiles and links the UI code directly. The abstraction is that neither side knows the other's internals. `main.cpp` does not know what UI is running. The UI code does not know whether it is running on hardware or in SDL.
+
+---
+
 ## Prerequisites (one-time)
 
 Install [MSYS2](https://www.msys2.org). After installation, open the **MSYS2 MinGW64** terminal and run:
