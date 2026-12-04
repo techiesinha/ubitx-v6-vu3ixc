@@ -12,9 +12,11 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
-    # Use this to manually refresh the flash/RAM size badges in the README.
-    # Useful when badges show as unavailable after fresh repo setup or
-    # after the badges branch is reset. No firmware change needed.
+    inputs:
+      reason:
+        description: 'Reason for triggering (e.g. badges not showing after repo setup)'
+        required: false
+        default: 'Refresh size badges'
 
 jobs:
   compile:
