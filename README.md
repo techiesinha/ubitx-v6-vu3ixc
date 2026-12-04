@@ -11,6 +11,18 @@ uBitx v6.3.1 Arduino sketch — VU3IXC fork
 ![Platform](https://img.shields.io/badge/platform-Arduino%20Nano-teal)
 ![MCU](https://img.shields.io/badge/MCU-ATmega328P-green)
 
+This is a maintained fork of the original uBitx v6 firmware by Ashhar Farhan (VU2ESE),
+actively developed to make the radio more reliable and useful for everyday operation.
+Contributions are welcome — see CONTRIBUTING.md.
+
+**What this fork adds:**
+- Operator callsign displayed permanently in the status bar
+- Active bug fixes for issues found in the original firmware
+- Leaner firmware for more stable radio operation
+- Every change documented with cause, fix, and PR reference
+
+---
+
 IMPORTANT: It will compile only if you place this in the Arduino's own sketch directory! This is because of the restricted places that the Arduino searches for its include files (the headers).
 
 - Refactored to remove dependencies on any library except the standard Arduino libraries of SPI, I2C, EEPROM, etc.
