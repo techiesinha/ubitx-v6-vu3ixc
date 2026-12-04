@@ -9,6 +9,7 @@ jobs:
     name: apply-label-from-branch-prefix
     runs-on: ubuntu-latest
     permissions:
+      issues: write
       pull-requests: write
 
     steps:
