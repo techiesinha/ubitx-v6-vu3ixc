@@ -69,13 +69,15 @@ The emulator is not isolated from the UI code — it compiles and links the UI c
 
 ## Prerequisites (one-time)
 
-Install [MSYS2](https://www.msys2.org). After installation, open the **MSYS2 MinGW64** terminal and run:
+Install [MSYS2](https://www.msys2.org). After installation, open the **MSYS2 MinGW64** terminal — the one labelled **MinGW64**, not MSYS2 or UCRT64 — and run:
 
 ```bash
 pacman -S mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake mingw-w64-x86_64-SDL2 mingw-w64-x86_64-make
 ```
 
 This installs the C++ compiler, CMake, SDL2, and make. You only do this once per machine.
+
+> **Note on SDL2 and SDL3:** MSYS2's SDL2 package is actually sdl2-compat — an SDL2-compatible API layer built on top of SDL3. This means the emulator needs both `SDL2.dll` and `SDL3.dll` at runtime. `build.bat` copies both automatically from your MSYS2 installation.
 
 ---
 
@@ -111,10 +113,13 @@ The first build takes about 10–15 seconds. Subsequent builds after a single-fi
 ## Workflow: testing a UI change
 
 1. Edit the firmware UI file — `ubitx_ui.cpp`, `callsign.cpp`, or the `.ino`
-2. Run `build.bat` — only changed files recompile
-3. The emulator launches automatically
-4. Test the change with keyboard and mouse
-5. Close the window, repeat from step 1
+2. **Close the emulator window** if it is already running
+3. Run `build.bat` — only changed files recompile
+4. The emulator launches automatically
+5. Test the change with keyboard and mouse
+6. Repeat from step 1
+
+> **Important:** Always close the emulator before rebuilding. The linker overwrites the exe — if it is still running, Windows locks the file and the build fails with "permission denied".
 
 No flashing, no serial port, no radio needed.
 
@@ -173,37 +178,74 @@ Then run `build.bat`. CMake will pick up the change automatically — no other c
 
 ---
 
+## File map: what each file does
+
+Every file under `tools/emulator/` has a specific role. This table explains each one and whether removing it would break the build.
+
+| File | Role | Required? |
+|------|------|-----------|
+| `CMakeLists.txt` | Build recipe — lists source files, include paths, compiler flags, DLL copy steps | **Yes** — without it cmake has nothing to configure |
+| `build.bat` | One-click script: runs cmake, runs make, launches the exe | No — you can run cmake + make manually; this is convenience only |
+| `main.cpp` | Entry point — calls `setup()` once, then calls `loop()` forever | **Yes** — provides `main()`; without it the exe has no entry point |
+| `nano_gui_sdl.cpp` | SDL2 display + input — implements every function declared in `nano_gui.h` using an SDL2 window instead of SPI hardware | **Yes** — without it all display calls are unresolved symbols |
+| `hardware_stubs.cpp` | No-op implementations for Si5351, keyer, morse, encoder, CAT, Setup; also defines `Serial`, `EEPROM`, `Wire`, `SPI` singleton instances | **Yes** — without it all hardware function calls are unresolved symbols |
+| `sdl_input.h` | Shared volatile state (`g_sdl_btn_down`, `g_enc_delta`) and declaration of `sdlPollEvents()` — the bridge between `nano_gui_sdl.cpp` (writes input state) and `hardware_stubs.cpp` (reads it) | **Yes** — removing it breaks both files that include it |
+| `include/Arduino.h` | Arduino API shim — `millis()`, `delay()`, `pinMode()`, `digitalRead()`, `boolean`, `byte`, pin constants | **Yes** — every firmware file includes it; without it the firmware won't compile |
+| `include/EEPROM.h` | File-backed EEPROM — reads/writes `build/eeprom.bin` instead of the ATmega chip | **Yes** — firmware reads/writes EEPROM at startup; without it settings are lost every run |
+| `include/Wire.h` | I2C stub — declares `TwoWire` class with no-op methods | **Yes** — `ubitx.h` includes it; without it compilation fails |
+| `include/SPI.h` | SPI stub — declares `SPIClass` with no-op methods | **Yes** — `ubitx.h` includes it; without it compilation fails |
+| `include/avr/pgmspace.h` | PROGMEM shim — strips AVR-specific attributes so font arrays in `nano_gui.h` compile as plain C++ arrays on the PC | **Yes** — force-included before all TUs; without it PROGMEM is undefined and compilation fails |
+| `.gitignore` | Excludes `build/` and `eeprom.bin` from git | No — only affects what git tracks |
+
+---
+
 ## What is committed vs generated
 
 **Committed to git** (present after `git clone`):
 
 ```
 tools/emulator/
-  CMakeLists.txt          build recipe
-  build.bat               one-click build script
-  main.cpp                entry point
-  nano_gui_sdl.cpp        SDL2 display + input
-  hardware_stubs.cpp      hardware no-ops
-  sdl_input.h             shared input state
-  include/Arduino.h       Arduino API shim
-  include/EEPROM.h        file-backed EEPROM
-  include/Wire.h          I2C stub
-  include/SPI.h           SPI stub
-  include/avr/pgmspace.h  PROGMEM shim
+  CMakeLists.txt
+  build.bat
+  main.cpp
+  nano_gui_sdl.cpp
+  hardware_stubs.cpp
+  sdl_input.h
+  include/Arduino.h
+  include/EEPROM.h
+  include/Wire.h
+  include/SPI.h
+  include/avr/pgmspace.h
   .gitignore
 ```
 
-**Generated locally** (not in git, rebuilt automatically):
+**Generated locally** (not in git, rebuilt automatically by `build.bat`):
 
 ```
 tools/emulator/build/
-  ubitx_emulator.exe      compiled by build.bat
+  ubitx_emulator.exe      compiled binary
   SDL2.dll                copied from MSYS2 by CMake post-build step
   SDL3.dll                copied from MSYS2 by CMake post-build step
-  eeprom.bin              created by the emulator on first use
+  eeprom.bin              created by the emulator on first run
 ```
 
 A fresh clone on a new machine only needs MSYS2 installed, then `build.bat` regenerates everything in `build/`.
+
+---
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---------|-------|-----|
+| `ERROR: MinGW64 not found at C:\msys64` | MSYS2 installed to a non-default path | Open `build.bat` in a text editor and change the `set MINGW=C:\msys64\mingw64\bin` line to match your actual install path |
+| `CMake configure failed` | cmake not found, or source path corrupt | Make sure the MINGW path is correct; `build.bat` must be run from within the repo — do not move it |
+| `Build failed` with `permission denied` on the exe | The emulator is still running from a previous build | Close the emulator window, then run `build.bat` again |
+| Window opens then immediately crashes: `Failed loading SDL3 library` | `SDL3.dll` missing next to the exe | Run `build.bat` again — the CMake post-build step copies it automatically; if it still fails, verify `SDL2` was installed via pacman in the MinGW64 terminal |
+| Antivirus quarantines or blocks `ubitx_emulator.exe` | Windows Defender (or other AV) flags MinGW-compiled executables as suspicious | Add `tools\emulator\build\` to your antivirus exclusion list. The exe is built from source you can inspect — it contains no malware |
+| `pacman: command not found` or package errors | Wrong MSYS2 terminal used | Use the **MSYS2 MinGW64** terminal (labelled MinGW64), not the plain MSYS2 or UCRT64 terminal |
+| Black console window appears behind the SDL window | Old build without `-mwindows` flag | Delete `tools\emulator\build\` and run `build.bat` again to force a full rebuild |
+| Touch does not register | Mouse click too short | Hold the mouse button down briefly — clicks shorter than one frame (~16 ms) may not register |
+| Settings or callsign reset on every run | `eeprom.bin` not found next to the exe | The file is created automatically on first run in `build\`; if it keeps resetting, check that the exe is launching from `build\` via `build.bat` |
 
 ---
 
