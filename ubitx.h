@@ -107,7 +107,7 @@ extern int count;          //to generally count ticks, loops, etc
 #define CW_KEY_TYPE 358
 
 /** Firmware version shown in the status bar when no callsign is set. */
-#define FIRMWARE_VERSION "v6.2"
+#define FIRMWARE_VERSION "v6.2.1"
 #include "callsign.h"
 
 /**
