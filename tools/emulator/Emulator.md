@@ -75,7 +75,7 @@ Install [MSYS2](https://www.msys2.org). After installation, open the **MSYS2 Min
 pacman -S mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake mingw-w64-x86_64-SDL2 mingw-w64-x86_64-make
 ```
 
-This installs the C++ compiler, CMake, SDL2, and make. You only do this once per machine.
+This installs the C++ compiler, CMake, SDL2, and make. You only do this once per machine. **Internet is required only for this step.** All subsequent builds are fully offline — `build.bat` uses only the tools and libraries already on disk.
 
 > **Note on SDL2 and SDL3:** MSYS2's SDL2 package is actually sdl2-compat — an SDL2-compatible API layer built on top of SDL3. This means the emulator needs both `SDL2.dll` and `SDL3.dll` at runtime. `build.bat` copies both automatically from your MSYS2 installation.
 
