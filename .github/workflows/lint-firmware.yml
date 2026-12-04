@@ -2,10 +2,6 @@ name: Lint Firmware
 
 on:
   pull_request:
-    paths:
-      - '**.cpp'
-      - '**.h'
-      - '**.ino'
 
 jobs:
   lint-check-firmware:
@@ -15,10 +11,25 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      - name: check-changed-files
+        id: changes
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git fetch --depth=1 origin "$BASE_SHA"
+          if git diff --name-only "$BASE_SHA" HEAD | grep -qE '\.(cpp|h|ino)$'; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "No firmware files changed — skipping lint."
+          fi
+
       - name: install-cppcheck
+        if: steps.changes.outputs.run == 'true'
         run: sudo apt-get install -y --no-install-recommends cppcheck
 
       - name: run-cppcheck
+        if: steps.changes.outputs.run == 'true'
         timeout-minutes: 3
         run: |
           # --rule-file (PCRE regex rules) was removed in cppcheck 2.0.
