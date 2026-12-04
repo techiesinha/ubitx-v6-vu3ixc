@@ -11,6 +11,10 @@ on:
       - '.github/scripts/**.py'
   pull_request:
     branches: [main]
+  workflow_dispatch:
+    # Use this to manually refresh the flash/RAM size badges in the README.
+    # Useful when badges show as unavailable after fresh repo setup or
+    # after the badges branch is reset. No firmware change needed.
 
 jobs:
   compile:
@@ -64,7 +68,7 @@ jobs:
           python3 .github/scripts/build_report.py "$REPORT_FILE"
 
       - name: update-size-badges
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         continue-on-error: true
         run: |
           REPORT_FILE=$(find sketches-report -name "*.json" | head -1)
