@@ -50,3 +50,28 @@ jobs:
             --max-configs=1 \
             -DPROGMEM= -DEEMEM= \
             ./*.cpp ./*.h ./*.ino
+
+      - name: run-cppcheck-emulator
+        if: steps.changes.outputs.run == 'true'
+        timeout-minutes: 3
+        run: |
+          # Checks the PC-side emulator code under tools/emulator/.
+          # SDL2 headers are not installed on CI; --suppress=missingInclude silences
+          # those. The shim headers (Arduino.h, EEPROM.h, etc.) are resolved via
+          # -I tools/emulator/include. Firmware headers are resolved via -I .
+          # _WIN32 is not defined on the CI runner so only POSIX paths are analysed,
+          # which is sufficient to catch logic errors in platform-independent code.
+          cppcheck --error-exitcode=1 --enable=warning,performance \
+            --inline-suppr \
+            --suppress=missingIncludeSystem \
+            --suppress=missingInclude \
+            --suppress=unusedFunction \
+            --max-configs=1 \
+            -DPROGMEM= -DEEMEM= \
+            -I tools/emulator/include \
+            -I tools/emulator \
+            -I . \
+            tools/emulator/*.cpp \
+            tools/emulator/*.h \
+            tools/emulator/include/*.h \
+            tools/emulator/include/avr/*.h
