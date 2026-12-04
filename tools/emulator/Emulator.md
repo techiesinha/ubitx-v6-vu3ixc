@@ -158,7 +158,14 @@ If a file calls both UI functions and hardware registers, it cannot be included 
 
 **How to add it:**
 
-Open `tools/emulator/CMakeLists.txt` and add one line inside the `add_executable` block:
+Open `tools/emulator/CMakeLists.txt` and add one line inside the `add_executable` block. The format depends on where the file lives:
+
+| File location | Format to use | Example |
+|---|---|---|
+| `tools/emulator/` (emulator-side) | bare filename | `new_stub.cpp` |
+| Firmware root (repo root) | `"${FW}/filename"` | `"${FW}/ubitx_menu.cpp"` |
+
+`${FW}` is defined at the top of CMakeLists.txt as the firmware root — two directory levels up from `tools/emulator/`. Do not use a relative path like `../../file.cpp`; always use `${FW}` so the path works regardless of where cmake is invoked from.
 
 ```cmake
 add_executable(ubitx_emulator
@@ -168,9 +175,11 @@ add_executable(ubitx_emulator
     "${FW}/ubitx_ui.cpp"
     "${FW}/callsign.cpp"
     "${FW}/ubitx-v6-vu3ixc.ino"
-    "${FW}/your_new_file.cpp"    ← add here
+    "${FW}/your_new_file.cpp"    # firmware file — add here
 )
 ```
+
+If the new file has a `.ino` extension, also add a `set_source_files_properties` block immediately before `add_executable` (copy the existing one for `ubitx-v6-vu3ixc.ino` and change the filename) so MinGW treats it as C++ rather than a linker input.
 
 Then run `build.bat`. CMake will pick up the change automatically — no other configuration needed.
 

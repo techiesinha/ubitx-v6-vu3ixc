@@ -21,6 +21,17 @@ set_source_files_properties("${FW}/ubitx-v6-vu3ixc.ino" PROPERTIES
 
 # ---------------------------------------------------------------------------
 # Executable
+#
+# Two source file formats are used:
+#   bare name         e.g. main.cpp          — file lives in tools/emulator/
+#   "${FW}/name.cpp"  e.g. "${FW}/ubitx_ui.cpp" — file lives in the firmware
+#                                               root (two levels up from here)
+#
+# To add a new emulator-side file:   add its bare filename below.
+# To add a new firmware UI file:     add "${FW}/your_new_file.cpp" below.
+#
+# If the new file has a .ino extension, also add a set_source_files_properties
+# block (see the one above for ubitx-v6-vu3ixc.ino) so MinGW treats it as C++.
 # ---------------------------------------------------------------------------
 add_executable(ubitx_emulator
     main.cpp
