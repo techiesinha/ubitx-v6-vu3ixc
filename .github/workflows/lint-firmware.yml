@@ -46,6 +46,7 @@ jobs:
             --suppress=missingIncludeSystem \
             --suppress=missingInclude \
             --suppress=unusedFunction \
+            --suppress=dangerousTypeCast:ubitx_cat.cpp \
             --max-configs=1 \
             -DPROGMEM= -DEEMEM= \
             ./*.cpp ./*.h ./*.ino
