@@ -23,6 +23,9 @@ Contributions are welcome — see CONTRIBUTING.md.
 
 ---
 
+<details>
+<summary>About the original firmware</summary>
+
 IMPORTANT: It will compile only if you place this in the Arduino's own sketch directory! This is because of the restricted places that the Arduino searches for its include files (the headers).
 
 - Refactored to remove dependencies on any library except the standard Arduino libraries of SPI, I2C, EEPROM, etc.
@@ -30,6 +33,8 @@ IMPORTANT: It will compile only if you place this in the Arduino's own sketch di
 - As the files are now split into .cpp files, the nano gui, morse reader, etc. can be reused in other projects as well.
 
 This is released under GPL v3 license.
+
+</details>
 
 ---
 
@@ -79,7 +84,7 @@ This is released under GPL v3 license.
 ## Optimizations
 
 <details>
-<summary>Show table</summary>
+<summary>Firmware Optimizations</summary>
 
 <small>
 
@@ -99,7 +104,7 @@ This is released under GPL v3 license.
 ## Bugs Fixed
 
 <details>
-<summary>Show table</summary>
+<summary>Bugs Fixed</summary>
 
 <small>
 
@@ -125,7 +130,7 @@ This is released under GPL v3 license.
 ## New Features
 
 <details>
-<summary>Show table</summary>
+<summary>Features</summary>
 
 <small>
 

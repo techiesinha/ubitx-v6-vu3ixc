@@ -25,7 +25,11 @@ flash_used, flash_max, flash_pct = get_size('flash')
 ram_used,   ram_max,   ram_pct   = get_size('RAM for global variables')
 
 if flash_used is None or ram_used is None:
-    print("Could not extract sizes — skipping badge update.")
+    print("Could not extract sizes — writing NA badges.")
+    with open('/tmp/flash.json', 'w') as f:
+        json.dump({"schemaVersion": 1, "label": "flash", "message": "N/A", "color": "lightgrey"}, f)
+    with open('/tmp/ram.json', 'w') as f:
+        json.dump({"schemaVersion": 1, "label": "RAM", "message": "N/A", "color": "lightgrey"}, f)
     sys.exit(0)
 
 def flash_color(pct):
