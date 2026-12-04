@@ -14,8 +14,8 @@ jobs:
         uses: actions/github-script@v8
         with:
           script: |
-            const labels = context.payload.pull_request.labels.map(l => l.name.toLowerCase());
-            const blocking = ['do not merge', 'abandoned'];
+            const labels = context.payload.pull_request.labels.map(l => l.name.toLowerCase().trim());
+            const blocking = ['do_not_merge', 'abandoned'];
             const found = blocking.filter(b => labels.includes(b));
             if (found.length > 0) {
               core.setFailed(`PR is blocked — remove label(s): ${found.join(', ')}`);
