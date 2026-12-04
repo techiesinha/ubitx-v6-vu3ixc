@@ -11,8 +11,8 @@ uBitx v6.3.1 Arduino sketch — VU3IXC fork
 ![Platform](https://img.shields.io/badge/platform-Arduino%20Nano-teal)
 ![MCU](https://img.shields.io/badge/MCU-ATmega328P-green)
 
-This is a maintained fork of the original uBitx v6 firmware by Ashhar Farhan (VU2ESE),
-actively developed to make the radio more reliable and useful for everyday operation.
+A maintained fork of the original uBitx v6 firmware, actively developed to make the
+radio more reliable and useful for everyday operation.
 Contributions are welcome — see CONTRIBUTING.md.
 
 **What this fork adds:**
@@ -42,26 +42,29 @@ This is released under GPL v3 license.
 
 ### Steps
 
-1. **Download the source**
-   - Go to this repo on GitHub → **Tags** → pick your version → click **zip** to download
+```
+1. Download the source
+   Go to this repo on GitHub → Tags → pick your version → click zip to download
 
-2. **Place the sketch in the Arduino sketch directory**
-   - Unzip the download
-   - Move the folder into your Arduino sketch directory (e.g. `Documents/Arduino/`)
-   - **This is required** — Arduino cannot find the header files if the sketch is opened from anywhere else
+2. Place the sketch in the Arduino sketch directory
+   Unzip the download and move the folder into your Arduino sketch directory
+   (e.g. Documents/Arduino/)
+   REQUIRED — Arduino cannot find the header files if opened from anywhere else
 
-3. **Select the board in Arduino IDE**
-   - Tools → Board → **Arduino Nano**
-   - Tools → Processor → **ATmega328P (Old Bootloader)**
-   - > ⚠️ Must be **Old Bootloader** — the Nano clone on the Raduino uses it. Selecting the wrong one causes an upload sync error.
+3. Select the board in Arduino IDE
+   Tools → Board → Arduino Nano
+   Tools → Processor → ATmega328P (Old Bootloader)
+   Must be Old Bootloader — the Nano clone on the Raduino uses it.
+   Selecting the wrong one causes an upload sync error.
 
-4. **Select the port**
-   - Connect the radio via USB
-   - Tools → Port → select the COM port that appears
+4. Select the port
+   Connect the radio via USB
+   Tools → Port → select the COM port that appears
 
-5. **Upload**
-   - Click **Upload** (Ctrl+U)
-   - Arduino IDE will compile and flash in one step
+5. Upload
+   Click Upload (Ctrl+U)
+   Arduino IDE will compile and flash in one step
+```
 
 ### Common failures
 
@@ -70,12 +73,6 @@ This is released under GPL v3 license.
 | `fatal error: ubitx.h: No such file` | Sketch not in Arduino sketch directory | Move the folder to `Documents/Arduino/` |
 | `avrdude: stk500_recv(): programmer is not responding` | Wrong bootloader selected | Switch to ATmega328P **(Old Bootloader)** |
 | `avrdude: ser_open(): can't open device` | Wrong COM port or driver missing | Check Device Manager, install CH340 driver if needed |
-
----
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for branch naming, PR process, and commit message format.
 
 ---
 
