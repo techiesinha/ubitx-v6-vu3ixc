@@ -122,12 +122,14 @@ There is no hot deployment. Every change requires a rebuild and relaunch — the
 
 The cycle is:
 
-1. Edit the firmware UI file — `ubitx_ui.cpp`, `callsign.cpp`, or the `.ino`
-2. **Close the emulator window** if it is already running
-3. Run `build.bat` — only changed files recompile (2-3 seconds for a single file)
+```
+1. Edit the firmware UI file — ubitx_ui.cpp, callsign.cpp, or the .ino
+2. Close the emulator window if it is already running
+3. Run build.bat — only changed files recompile (2-3 seconds for a single file)
 4. The emulator launches automatically
 5. Test the change with keyboard and mouse
 6. Repeat from step 1
+```
 
 Steps 3 and 4 are one action — `build.bat` compiles and launches in sequence. In practice the loop is: edit → close window → double-click `build.bat`.
 
@@ -141,18 +143,24 @@ No flashing, no serial port, no radio needed.
 <summary>Scope: what the emulator can and cannot test</summary>
 
 **What it covers:**
+
+```
 - Everything drawn on the 320×240 display — VFO frequency, mode buttons, status bar, menus, dialogs, callsign
 - Touch input — button taps, frequency entry keypad
 - Encoder turns and button presses
-- EEPROM-backed settings — frequencies, callsign, any value read/written via `EEPROM.get` / `EEPROM.put`
-- Menu navigation and all UI state machines in `ubitx_ui.cpp`
+- EEPROM-backed settings — frequencies, callsign, any value read/written via EEPROM.get / EEPROM.put
+- Menu navigation and all UI state machines in ubitx_ui.cpp
+```
 
 **What it does not cover:**
+
+```
 - RF — Si5351 calls are silent; frequencies shown are correct but nothing is transmitted
-- CW keying and morse tone — `keyer.cpp` and `morse.cpp` are no-ops
-- CAT/serial control — `checkCAT()` is a no-op; no serial port is opened
-- Setup menu (`doSetup2()`) — stubbed as a no-op; calibration must be done on hardware
+- CW keying and morse tone — keyer.cpp and morse.cpp are no-ops
+- CAT/serial control — checkCAT() is a no-op; no serial port is opened
+- Setup menu (doSetup2()) — stubbed as a no-op; calibration must be done on hardware
 - Any behavior that depends on real hardware timing (AGC, PTT, Band switching)
+```
 
 The emulator is a **UI correctness tool**, not a full radio simulator. If a change is purely about what appears on screen and how the user interacts with it, the emulator is sufficient. If it touches RF, timing, or hardware registers, test on the radio.
 
@@ -278,11 +286,27 @@ A fresh clone on a new machine only needs MSYS2 installed, then `build.bat` rege
 <details>
 <summary>Known limitations</summary>
 
-- **Touch requires a held click** — mouse clicks shorter than one frame (~16 ms) may not register. Hold the mouse button briefly rather than single-clicking.
-- **Setup menu is not accessible** — `doSetup2()` is stubbed as a no-op. Hold the front button for 3 seconds: nothing happens. Frequency calibration and BFO setup must be done on hardware.
-- **No RF output** — Si5351 calls are silent stubs. Frequencies displayed are correct; nothing is transmitted.
-- **EEPROM persists between runs** — `build/eeprom.bin` stores frequencies and callsign. Delete it to reset to factory defaults.
-- **Frequency entry keypad freezes window for 300 ms per tap** — `enterFreq()` calls `delay(300)` after each keypad button press. This is a firmware-level `Sleep()` with no SDL event processing during it. The window is unresponsive for 300 ms on each tap; closing the window during that window may be delayed by one frame. This is in firmware code and cannot be changed in the emulator.
-- **Frequency entry accepts unlimited digits** — `enterFreq()` does not cap input length. Pressing more than 29 digit buttons without pressing OK, BACK, or CANCEL overflows the internal buffer into adjacent globals. Not reachable in normal use (frequencies are 5 digits), but the keypad has no built-in guard.
+```
+- Touch requires a held click — mouse clicks shorter than one frame (~16 ms) may not register.
+  Hold the mouse button briefly rather than single-clicking.
+
+- Setup menu is not accessible — doSetup2() is stubbed as a no-op. Hold the front button for
+  3 seconds: nothing happens. Frequency calibration and BFO setup must be done on hardware.
+
+- No RF output — Si5351 calls are silent stubs. Frequencies displayed are correct; nothing is
+  transmitted.
+
+- EEPROM persists between runs — build/eeprom.bin stores frequencies and callsign.
+  Delete it to reset to factory defaults.
+
+- Frequency entry keypad freezes window for 300 ms per tap — enterFreq() calls delay(300)
+  after each keypad button press. This is a firmware-level Sleep() with no SDL event
+  processing during it. The window is unresponsive for 300 ms on each tap. This is in
+  firmware code and cannot be changed in the emulator.
+
+- Frequency entry accepts unlimited digits — enterFreq() does not cap input length. Pressing
+  more than 29 digit buttons without pressing OK, BACK, or CANCEL overflows the internal
+  buffer into adjacent globals. Not reachable in normal use (frequencies are 5 digits).
+```
 
 </details>
