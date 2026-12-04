@@ -84,3 +84,6 @@
 /* ---- Units / suffixes ------------------------------------------------- */
 #define STR_KHZ   " KHz"
 #define STR_MSEC  " msec"
+
+/* ---- Lock feature ----------------------------------------------------- */
+/* KEY_LOC removed — lock now uses "#" and "*" keypad buttons directly. */
