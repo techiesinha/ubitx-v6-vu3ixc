@@ -13,10 +13,12 @@ on:
     branches: [main]
   workflow_dispatch:
     inputs:
-      reason:
-        description: 'Reason for triggering (e.g. badges not showing after repo setup)'
-        required: false
-        default: 'Refresh size badges'
+      action:
+        description: 'Refreshes flash/RAM size badges on the README. Use when badges show as unavailable after repo setup or after the badges branch is reset.'
+        required: true
+        type: choice
+        options:
+          - Refresh size badges
 
 jobs:
   compile:
