@@ -116,12 +116,18 @@ The first build takes about 10-15 seconds. Subsequent builds after a single-file
 <details>
 <summary>Workflow: testing a UI change</summary>
 
+There is no hot deployment. Every change requires a rebuild and relaunch — the emulator is a compiled native executable, not a script. When you edit `ubitx_ui.cpp`, the binary is stale until recompiled.
+
+The cycle is:
+
 1. Edit the firmware UI file — `ubitx_ui.cpp`, `callsign.cpp`, or the `.ino`
 2. **Close the emulator window** if it is already running
-3. Run `build.bat` — only changed files recompile
+3. Run `build.bat` — only changed files recompile (2-3 seconds for a single file)
 4. The emulator launches automatically
 5. Test the change with keyboard and mouse
 6. Repeat from step 1
+
+Steps 3 and 4 are one action — `build.bat` compiles and launches in sequence. In practice the loop is: edit → close window → double-click `build.bat`.
 
 > **Important:** Always close the emulator before rebuilding. The linker overwrites the exe — if it is still running, Windows locks the file and the build fails with "permission denied".
 
