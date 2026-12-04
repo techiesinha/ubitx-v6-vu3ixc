@@ -14,7 +14,8 @@ Arduino firmware for the uBitx v6 HF transceiver, VU3IXC fork
 A maintained fork of the original uBitx v6 firmware, actively developed to make the
 radio more reliable and useful for everyday operation.
 Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
-To test UI changes on a PC without hardware, see the [UI Emulator](tools/emulator/Emulator.md).
+
+To test UI changes on a PC without hardware, we built a [UI Emulator](tools/emulator/Emulator.md).
 
 **What this fork adds:**
 - Operator callsign displayed permanently in the status bar
