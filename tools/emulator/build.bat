@@ -21,7 +21,7 @@ set PATH=%MINGW%;%PATH%
 set BUILD=%~dp0build
 
 echo Configuring...
-"%MINGW%\cmake.exe" -S "%~dp0" -B "%BUILD%" -G "MinGW Makefiles" ^
+"%MINGW%\cmake.exe" -S "%~dp0." -B "%BUILD%" -G "MinGW Makefiles" ^
     -DCMAKE_CXX_COMPILER="%MINGW%\g++.exe" ^
     -DCMAKE_MAKE_PROGRAM="%MINGW%\mingw32-make.exe"
 if errorlevel 1 ( echo CMake configure failed. & pause & exit /b 1 )

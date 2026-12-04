@@ -59,11 +59,6 @@ static const GFXfont* gfxFont = nullptr;
 // Helpers
 // ---------------------------------------------------------------------------
 
-static inline void clampXY(int& px, int& py) {
-    if (px < 0) px = 0; if (px > 319) px = 319;
-    if (py < 0) py = 0; if (py > 239) py = 239;
-}
-
 // Present framebuffer to the SDL window.
 static void renderFrame() {
     if (!g_tex) return;
@@ -157,6 +152,8 @@ void displayInit() {
 
     g_rend = SDL_CreateRenderer(g_win, -1,
         SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
+    if (!g_rend)
+        g_rend = SDL_CreateRenderer(g_win, -1, SDL_RENDERER_SOFTWARE);
     if (!g_rend) { fprintf(stderr, "SDL_CreateRenderer: %s\n", SDL_GetError()); exit(1); }
 
     g_tex = SDL_CreateTexture(g_rend,
