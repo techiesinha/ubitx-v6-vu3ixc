@@ -17,7 +17,7 @@ jobs:
         uses: actions/github-script@v8
         with:
           script: |
-            const branch = context.payload.pull_request.head.ref;
+            const branch = context.payload.pull_request.head.ref.trim().toLowerCase();
             let label;
             if (branch.startsWith('bug-')) label = 'bug';
             else if (branch.startsWith('feature-')) label = 'feature';

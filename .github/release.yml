@@ -1,0 +1,18 @@
+changelog:
+  categories:
+    - title: New Features
+      labels:
+        - feature
+    - title: Bug Fixes
+      labels:
+        - bug
+    - title: Maintenance
+      labels:
+        - chore
+    - title: Other Changes
+      labels:
+        - "*"
+      exclude-labels:
+        - feature
+        - bug
+        - chore
