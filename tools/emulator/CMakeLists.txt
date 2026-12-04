@@ -73,6 +73,12 @@ else()
     )
 endif()
 
+if(WIN32 AND NOT MSVC)
+    # GUI subsystem: suppresses the black console window behind the SDL window.
+    # mingw32 (already linked) bridges WinMain → main() so our entry point works.
+    target_link_options(ubitx_emulator PRIVATE -mwindows)
+endif()
+
 if(WIN32)
     # sdl2-compat (MSYS2) wraps SDL3, so both SDL2.dll and SDL3.dll must sit
     # next to the exe. Derive the bin path from SDL2_INCLUDE_DIRS.
