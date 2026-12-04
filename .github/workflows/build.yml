@@ -37,6 +37,7 @@ jobs:
             - name: arduino:avr
           enable-deltas-report: true
           sketches-report-path: sketches-report
+          github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: publish-size-report
         continue-on-error: true
