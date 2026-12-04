@@ -72,6 +72,10 @@ static void renderFrame() {
 // Declared in sdl_input.h so hardware_stubs.cpp can call it from digitalRead()
 // and checkCAT(), keeping button-hold loops and active_delay() responsive.
 void sdlPollEvents() {
+    // Guard: digitalRead() and checkCAT() call this before displayInit() is ever
+    // possible in a modified setup(). SDL_PollEvent on uninitialized SDL is UB.
+    if (!g_win) return;
+
     SDL_Event ev;
     while (SDL_PollEvent(&ev)) {
         switch (ev.type) {
@@ -118,8 +122,12 @@ void sdlPollEvents() {
 
         case SDL_MOUSEMOTION:
             if (ev.motion.state & SDL_BUTTON_LMASK) {
-                g_touch_x = ev.motion.x / 2;
-                g_touch_y = ev.motion.y / 2;
+                // ev.motion.x/y are signed and can be negative when dragging
+                // outside the window. Clamp to display bounds before storing.
+                int mx = ev.motion.x / 2;
+                int my = ev.motion.y / 2;
+                g_touch_x = (mx < 0) ? 0 : (mx > 319) ? 319 : mx;
+                g_touch_y = (my < 0) ? 0 : (my > 239) ? 239 : my;
             }
             break;
         }

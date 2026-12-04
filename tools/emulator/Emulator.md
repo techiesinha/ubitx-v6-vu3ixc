@@ -2,6 +2,8 @@
 
 Compiles the firmware's UI code on a Windows PC and renders the 320×240 display in an SDL2 window. No hardware required. Use it to see your UI changes immediately without flashing the radio.
 
+**Platform: Windows only.** The build toolchain (MSYS2 + MinGW64) and the `build.bat` script are Windows-specific. The emulator code itself is portable C++/SDL2, but no build script or setup instructions are provided for Linux or macOS.
+
 <details>
 <summary>How it works</summary>
 
