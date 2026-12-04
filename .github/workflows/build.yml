@@ -1,5 +1,5 @@
 name: Build
-run-name: ${{ github.event_name == 'workflow_dispatch' && 'Manual build — Refresh size badges' || 'Build' }}
+run-name: ${{ github.event_name == 'workflow_dispatch' && 'Manual build - only to update firmware size badges' || 'Build' }}
 
 on:
   push:
