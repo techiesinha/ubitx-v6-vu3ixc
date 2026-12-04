@@ -1,4 +1,4 @@
-# ubitxv6
+# uBitxV6 (Firmware)
 uBitx v6.3.1 Arduino sketch — VU3IXC fork
 
 ![Build](https://img.shields.io/github/actions/workflow/status/techiesinha/ubitx-v6-vu3ixc/build.yml?label=build)
