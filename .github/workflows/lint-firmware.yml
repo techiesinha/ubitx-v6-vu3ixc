@@ -1,0 +1,51 @@
+name: Lint Firmware
+
+on:
+  pull_request:
+
+jobs:
+  lint-check-firmware:
+    name: lint-check-firmware
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: check-changed-files
+        id: changes
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git fetch --depth=1 origin "$BASE_SHA"
+          if git diff --name-only "$BASE_SHA" HEAD | grep -qE '\.(cpp|h|ino)$'; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "No firmware files changed — skipping lint."
+          fi
+
+      - name: install-cppcheck
+        if: steps.changes.outputs.run == 'true'
+        run: sudo apt-get install -y --no-install-recommends cppcheck
+
+      - name: run-cppcheck
+        if: steps.changes.outputs.run == 'true'
+        timeout-minutes: 3
+        run: |
+          # --rule-file (PCRE regex rules) was removed in cppcheck 2.0.
+          # Custom Arduino rules (blockingDelay, singleCharVariable, arduinoStringClass)
+          # are enforced by the pre-commit hook via .cppcheck-rules/arduino-antipatterns.xml.
+          #
+          # --max-configs=1 prevents configuration explosion: without Arduino framework
+          # headers, cppcheck tries to analyse every #ifdef combination, which is
+          # exponential and causes the job to hang for 10+ minutes.
+          # --suppress=missingInclude silences the cascade of "unknown symbol" noise
+          # that follows from missing Arduino/Wire/EEPROM headers.
+          cppcheck --error-exitcode=1 --enable=warning,performance \
+            --inline-suppr \
+            --suppress=missingIncludeSystem \
+            --suppress=missingInclude \
+            --suppress=unusedFunction \
+            --max-configs=1 \
+            -DPROGMEM= -DEEMEM= \
+            ./*.cpp ./*.h ./*.ino

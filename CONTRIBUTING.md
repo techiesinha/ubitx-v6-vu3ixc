@@ -40,13 +40,14 @@ PRs from branches that do not follow this convention will fail the branch name c
 ## What happens automatically
 
 Once your PR is opened:
-- A linked GitHub Issue is created and attached to the PR
 - The correct label (`bug`, `feature`, or `chore`) is applied based on branch name
 - The PR is assigned to you
+- Branch name and PR title/body are checked — the PR cannot be merged if either fails
 
-When the PR is merged:
-- The linked Issue is automatically closed
-- If any `.cpp`, `.h`, or `.ino` files changed, the firmware version in `ubitx.h` is bumped automatically (`bug-`/`chore-` → patch, `feature-` → minor) and the `—` placeholder in your README row is replaced with the new version number
+When any source file (`.cpp`, `.h`, `.ino`) changes and the PR is merged:
+- CI compiles the sketch and publishes a flash/RAM size table to the job summary
+- The flash and RAM size badges in the README are updated automatically
+- The firmware version in `ubitx.h` is bumped automatically (`bug-`/`chore-` → patch, `feature-` → minor) and the `—` placeholder in your README row is replaced with the new version number
 
 ## Checklist before opening a PR
 

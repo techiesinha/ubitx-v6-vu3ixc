@@ -20,7 +20,7 @@ jobs:
       pull-requests: write
 
     steps:
-      - name: Verify caller is repo owner
+      - name: verify-owner
         if: github.actor != github.repository_owner
         run: |
           echo "ERROR: Only the repository owner can trigger a version bump."
@@ -31,7 +31,7 @@ jobs:
           fetch-depth: 0
           token: ${{ secrets.UBITXV6_VERSION_BUMP_TOKEN }}
 
-      - name: Bump version from latest git tag
+      - name: bump-version
         id: bump
         run: |
           # Source of truth is the latest git tag, not ubitx.h
@@ -77,15 +77,15 @@ jobs:
             exit 1
           }
 
-          echo "new_version=v$NEW" >> $GITHUB_OUTPUT
+          echo "new_version=v$NEW" >> "$GITHUB_OUTPUT"
 
-      - name: Stamp all pending README rows with new version
+      - name: stamp-readme
         run: |
           # Replace every — placeholder in the Version column with the new version.
           # All PRs merged since the last release share this version.
           sed -i "s/| — |/| ${{ steps.bump.outputs.new_version }} |/g" README.md
 
-      - name: Create branch, commit and push
+      - name: create-branch-and-push
         run: |
           set -e
           VERSION="${{ steps.bump.outputs.new_version }}"
@@ -107,7 +107,7 @@ jobs:
           # open PR updates automatically with the new diff; no duplicate PR.
           git push --set-upstream origin "$BRANCH" --force
 
-      - name: Open PR
+      - name: open-pr
         run: |
           VERSION="${{ steps.bump.outputs.new_version }}"
           BRANCH="chore-version-bump-${VERSION}"
@@ -137,7 +137,6 @@ jobs:
 
           ## Checklist
           - [x] No firmware behaviour changed
-          - [x] Compiled successfully (if any source files changed)
           - [x] README updated if needed" \
             --base main \
             --head "$BRANCH"

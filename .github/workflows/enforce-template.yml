@@ -1,16 +1,19 @@
-name: Enforce PR Template
+name: Enforce PR
 
 on:
   pull_request:
     types: [opened, edited, synchronize, reopened]
 
 jobs:
-  check-template:
+  check-pr-description:
+    name: pr-description-follows-template
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v5
 
-      - uses: actions/github-script@v7
+      - name: check-pr-description
+        uses: actions/github-script@v8
         with:
           script: |
             const body = context.payload.pull_request.body || '';
@@ -32,7 +35,13 @@ jobs:
               expectedTitlePrefix = 'Bug:';
             }
 
-            const template = fs.readFileSync(templatePath, 'utf8');
+            let template;
+            try {
+              template = fs.readFileSync(templatePath, 'utf8');
+            } catch (e) {
+              core.setFailed(`Template file not found: ${templatePath} — was it renamed or deleted?`);
+              return;
+            }
 
             // Extract required headings — skip Checklist and any heading marked (Optional)
             const required = [...template.matchAll(/^#{2,3} .+/gm)]
@@ -42,8 +51,8 @@ jobs:
             const errors = [];
 
             // PR title must match branch prefix
-            if (!title.startsWith(expectedTitlePrefix)) {
-              errors.push(`PR title must start with "${expectedTitlePrefix}" for a ${branch.split('-')[0]}- branch.`);
+            if (!title.startsWith(expectedTitlePrefix + ' ')) {
+              errors.push(`PR title must start with "${expectedTitlePrefix} " (with a space) for a ${branch.split('-')[0]}- branch.`);
             }
 
             // No content allowed above the first ## heading
@@ -65,10 +74,10 @@ jobs:
             }
 
             // No unfilled placeholder comments
-            if (/<!--(.|\n)*?-->/.test(body)) {
+            if (/<!--[\s\S]*?-->/.test(body)) {
               errors.push('PR body still contains unfilled <!-- --> placeholder comments. Fill in all sections.');
             }
 
             if (errors.length > 0) {
-              core.setFailed('PR template not followed:\n' + errors.map(e => '  - ' + e).join('\n'));
+              core.setFailed('PR description not valid:\n' + errors.map(e => '  - ' + e).join('\n'));
             }
