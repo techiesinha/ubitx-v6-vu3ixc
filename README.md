@@ -142,3 +142,38 @@ This is released under GPL v3 license.
 </small>
 
 </details>
+
+---
+
+<details>
+<summary>UI Emulator</summary>
+
+<small>
+
+Compiles the firmware's UI code on a Windows PC and renders the 320×240 display in an SDL2 window. No hardware required — see UI changes immediately without flashing the radio. Full documentation: [UI Emulator](tools/emulator/Emulator.md).
+
+**Platform:** Windows only (MSYS2 MinGW64 + SDL2). One-time tool install, then double-click `tools\emulator\build.bat` to build and launch.
+
+**What it covers:**
+
+```
+- Everything drawn on the 320×240 display — VFO frequency, mode buttons, status bar, menus, dialogs, callsign
+- Touch input — button taps, frequency entry keypad
+- Encoder turns and button presses
+- EEPROM-backed settings — frequencies, callsign, any value read/written via EEPROM.get / EEPROM.put
+- Menu navigation and all UI state machines in ubitx_ui.cpp
+```
+
+**What it does not cover:**
+
+```
+- RF — Si5351 calls are silent stubs; frequencies shown are correct but nothing is transmitted
+- CW keying and morse tone — keyer.cpp and morse.cpp are no-ops
+- CAT/serial control — checkCAT() is a no-op; no serial port is opened
+- Setup menu (doSetup2()) — stubbed as a no-op; calibration must be done on hardware
+- Any behavior that depends on real hardware timing (AGC, PTT, Band switching)
+```
+
+</small>
+
+</details>
