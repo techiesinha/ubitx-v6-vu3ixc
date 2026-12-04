@@ -108,9 +108,12 @@ void sdlPollEvents() {
         case SDL_MOUSEBUTTONDOWN:
             if (ev.button.button == SDL_BUTTON_LEFT) {
                 // ev.button.x/y are in window pixels (0–639 / 0–479).
-                // Logical display is 320×240, so divide by 2.
-                g_touch_x = ev.button.x / 2;
-                g_touch_y = ev.button.y / 2;
+                // Logical display is 320×240, so divide by 2. Clamp for safety
+                // (matches the same guard applied in SDL_MOUSEMOTION).
+                int bx = ev.button.x / 2;
+                int by = ev.button.y / 2;
+                g_touch_x = (bx < 0) ? 0 : (bx > 319) ? 319 : bx;
+                g_touch_y = (by < 0) ? 0 : (by > 239) ? 239 : by;
                 g_touched = true;
             }
             break;

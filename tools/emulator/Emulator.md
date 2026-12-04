@@ -282,5 +282,7 @@ A fresh clone on a new machine only needs MSYS2 installed, then `build.bat` rege
 - **Setup menu is not accessible** — `doSetup2()` is stubbed as a no-op. Hold the front button for 3 seconds: nothing happens. Frequency calibration and BFO setup must be done on hardware.
 - **No RF output** — Si5351 calls are silent stubs. Frequencies displayed are correct; nothing is transmitted.
 - **EEPROM persists between runs** — `build/eeprom.bin` stores frequencies and callsign. Delete it to reset to factory defaults.
+- **Frequency entry keypad freezes window for 300 ms per tap** — `enterFreq()` calls `delay(300)` after each keypad button press. This is a firmware-level `Sleep()` with no SDL event processing during it. The window is unresponsive for 300 ms on each tap; closing the window during that window may be delayed by one frame. This is in firmware code and cannot be changed in the emulator.
+- **Frequency entry accepts unlimited digits** — `enterFreq()` does not cap input length. Pressing more than 29 digit buttons without pressing OK, BACK, or CANCEL overflows the internal buffer into adjacent globals. Not reachable in normal use (frequencies are 5 digits), but the keypad has no built-in guard.
 
 </details>
