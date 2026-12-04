@@ -13,7 +13,7 @@ uBitx v6.3.1 Arduino sketch — VU3IXC fork
 
 A maintained fork of the original uBitx v6 firmware, actively developed to make the
 radio more reliable and useful for everyday operation.
-Contributions are welcome — see CONTRIBUTING.md.
+Contributions are welcome. See CONTRIBUTING.md.
 
 **What this fork adds:**
 - Operator callsign displayed permanently in the status bar

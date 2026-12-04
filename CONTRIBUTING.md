@@ -8,7 +8,7 @@ Every branch must start with one of three prefixes:
 |--------|---------|
 | `bug-` | Bug fixes |
 | `feature-` | New functionality |
-| `chore-` | Maintenance — version bumps, README updates, config changes |
+| `chore-` | Maintenance: version bumps, README updates, config changes |
 
 **Example:** `bug-fix-vfo-border`, `feature-add-callsign`, `chore-update-readme`
 
@@ -17,7 +17,7 @@ PRs from branches that do not follow this convention will fail the branch name c
 ## Raising a PR
 
 1. Create a branch from `main` with the correct prefix
-2. Make your changes — one fix or feature per branch
+2. Make your changes (one fix or feature per branch)
 3. Update `README.md` — add a row to the appropriate table (Optimizations, Bugs Fixed, or New Features). Use `—` as the placeholder in the **Version** column — the CI workflow fills it in automatically on merge.
 4. Commit with a two-line message:
    ```
@@ -47,7 +47,7 @@ Once your PR is opened:
 When any source file (`.cpp`, `.h`, `.ino`) changes and the PR is merged:
 - CI compiles the sketch and publishes a flash/RAM size table to the job summary
 - The flash and RAM size badges in the README are updated automatically
-- The firmware version in `ubitx.h` is bumped automatically (`bug-`/`chore-` → patch, `feature-` → minor) and the `—` placeholder in your README row is replaced with the new version number
+- The firmware version in `ubitx.h` is bumped manually by the maintainer via workflow dispatch (`bug-`/`chore-` → patch, `feature-` → minor) and the `—` placeholder in your README row is replaced with the new version number
 
 ## Checklist before opening a PR
 
