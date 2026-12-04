@@ -1,4 +1,5 @@
 name: Build
+run-name: ${{ github.event_name == 'workflow_dispatch' && 'Manual build — Refresh size badges' || 'Build' }}
 
 on:
   push:
@@ -107,5 +108,5 @@ jobs:
             exit 0
           fi
           git commit -m "chore: update size badges [skip ci]"
-          git pull --rebase origin badges 2>/dev/null; true
+          git pull --rebase origin badges || { git rebase --abort; git push origin badges; exit 0; }
           git push origin badges
