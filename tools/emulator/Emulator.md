@@ -2,9 +2,8 @@
 
 Compiles the firmware's UI code on a Windows PC and renders the 320×240 display in an SDL2 window. No hardware required. Use it to see your UI changes immediately without flashing the radio.
 
----
-
-## How it works
+<details>
+<summary>How it works</summary>
 
 The emulator compiles the **real firmware files** (`ubitx_ui.cpp`, `callsign.cpp`, `ubitx-v6-vu3ixc.ino`) unchanged on your PC. Only the hardware layer is replaced:
 
@@ -18,9 +17,10 @@ The emulator compiles the **real firmware files** (`ubitx_ui.cpp`, `callsign.cpp
 
 The window is 640×480 pixels — an exact 2× scale of the radio's 320×240 display.
 
----
+</details>
 
-## Architecture: abstraction layers
+<details>
+<summary>Architecture: abstraction layers</summary>
 
 The emulator is built on three explicit contracts. Each layer only knows about the one immediately below it.
 
@@ -65,9 +65,10 @@ The firmware UI code calls the functions declared there. On hardware, `nano_gui.
 
 The emulator is not isolated from the UI code — it compiles and links the UI code directly. The abstraction is that neither side knows the other's internals. `main.cpp` does not know what UI is running. The UI code does not know whether it is running on hardware or in SDL.
 
----
+</details>
 
-## Prerequisites (one-time)
+<details>
+<summary>Prerequisites (one-time)</summary>
 
 Install [MSYS2](https://www.msys2.org). After installation, open the **MSYS2 MinGW64** terminal — the one labelled **MinGW64**, not MSYS2 or UCRT64 — and run:
 
@@ -79,9 +80,10 @@ This installs the C++ compiler, CMake, SDL2, and make. You only do this once per
 
 > **Note on SDL2 and SDL3:** MSYS2's SDL2 package is actually sdl2-compat — an SDL2-compatible API layer built on top of SDL3. This means the emulator needs both `SDL2.dll` and `SDL3.dll` at runtime. CMake's post-build step copies both from your local MSYS2 installation (`C:\msys64\mingw64\bin\`) — no internet required, no download happens at build time.
 
----
+</details>
 
-## Build and run
+<details>
+<summary>Build and run</summary>
 
 Double-click `tools/emulator/build.bat` or run it from any terminal:
 
@@ -95,11 +97,12 @@ The script:
 3. Copies the required SDL DLLs next to the exe
 4. Launches the emulator
 
-The first build takes about 10–15 seconds. Subsequent builds after a single-file change take 2–3 seconds.
+The first build takes about 10-15 seconds. Subsequent builds after a single-file change take 2-3 seconds.
 
----
+</details>
 
-## Controls
+<details>
+<summary>Controls</summary>
 
 | Input | Action |
 |---|---|
@@ -108,9 +111,10 @@ The first build takes about 10–15 seconds. Subsequent builds after a single-fi
 | `Space` or `Enter` (hold) | Front button held down |
 | Left mouse click (hold) | Touch screen tap |
 
----
+</details>
 
-## Workflow: testing a UI change
+<details>
+<summary>Workflow: testing a UI change</summary>
 
 1. Edit the firmware UI file — `ubitx_ui.cpp`, `callsign.cpp`, or the `.ino`
 2. **Close the emulator window** if it is already running
@@ -123,9 +127,10 @@ The first build takes about 10–15 seconds. Subsequent builds after a single-fi
 
 No flashing, no serial port, no radio needed.
 
----
+</details>
 
-## Scope: what the emulator can and cannot test
+<details>
+<summary>Scope: what the emulator can and cannot test</summary>
 
 **What it covers:**
 - Everything drawn on the 320×240 display — VFO frequency, mode buttons, status bar, menus, dialogs, callsign
@@ -143,9 +148,10 @@ No flashing, no serial port, no radio needed.
 
 The emulator is a **UI correctness tool**, not a full radio simulator. If a change is purely about what appears on screen and how the user interacts with it, the emulator is sufficient. If it touches RF, timing, or hardware registers, test on the radio.
 
----
+</details>
 
-## Adding a new firmware file to the emulator
+<details>
+<summary>Adding a new firmware file to the emulator</summary>
 
 When you add a new `.cpp` file to the firmware and it contains UI code (draws to the display, reads the encoder, reads EEPROM), you need to register it in the emulator build.
 
@@ -185,9 +191,10 @@ Then run `build.bat`. CMake will pick up the change automatically — no other c
 
 **If the new file pulls in a header that does not exist on the PC** (e.g. an AVR-only header), add a stub header under `tools/emulator/include/` with the minimum declarations needed to make it compile. See `Wire.h` and `SPI.h` as examples — they declare the class interface but all methods are no-ops.
 
----
+</details>
 
-## File map: what each file does
+<details>
+<summary>File map: what each file does</summary>
 
 Every file under `tools/emulator/` has a specific role. This table explains each one and whether removing it would break the build.
 
@@ -206,9 +213,10 @@ Every file under `tools/emulator/` has a specific role. This table explains each
 | `include/avr/pgmspace.h` | PROGMEM shim — strips AVR-specific attributes so font arrays in `nano_gui.h` compile as plain C++ arrays on the PC | **Yes** — force-included before all TUs; without it PROGMEM is undefined and compilation fails |
 | `.gitignore` | Excludes `build/` and `eeprom.bin` from git | No — only affects what git tracks |
 
----
+</details>
 
-## What is committed vs generated
+<details>
+<summary>What is committed vs generated</summary>
 
 **Committed to git** (present after `git clone`):
 
@@ -240,9 +248,10 @@ tools/emulator/build/
 
 A fresh clone on a new machine only needs MSYS2 installed, then `build.bat` regenerates everything in `build/`.
 
----
+</details>
 
-## Troubleshooting
+<details>
+<summary>Troubleshooting</summary>
 
 | Symptom | Cause | Fix |
 |---------|-------|-----|
@@ -256,11 +265,14 @@ A fresh clone on a new machine only needs MSYS2 installed, then `build.bat` rege
 | Touch does not register | Mouse click too short | Hold the mouse button down briefly — clicks shorter than one frame (~16 ms) may not register |
 | Settings or callsign reset on every run | `eeprom.bin` not found next to the exe | The file is created automatically on first run in `build\`; if it keeps resetting, check that the exe is launching from `build\` via `build.bat` |
 
----
+</details>
 
-## Known limitations
+<details>
+<summary>Known limitations</summary>
 
 - **Touch requires a held click** — mouse clicks shorter than one frame (~16 ms) may not register. Hold the mouse button briefly rather than single-clicking.
 - **Setup menu is not accessible** — `doSetup2()` is stubbed as a no-op. Hold the front button for 3 seconds: nothing happens. Frequency calibration and BFO setup must be done on hardware.
 - **No RF output** — Si5351 calls are silent stubs. Frequencies displayed are correct; nothing is transmitted.
 - **EEPROM persists between runs** — `build/eeprom.bin` stores frequencies and callsign. Delete it to reset to factory defaults.
+
+</details>
