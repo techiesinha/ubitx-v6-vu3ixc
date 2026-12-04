@@ -30,6 +30,8 @@ SPIClass       SPI;
 // ---------------------------------------------------------------------------
 
 int digitalRead(int pin) {
+    // Always drain SDL events so keyup is seen inside while(btnDown()) loops.
+    sdlPollEvents();
     if (pin == FBUTTON)
         return g_sdl_btn_down ? LOW : HIGH;
     return HIGH;
@@ -72,7 +74,11 @@ void cwKeyer() {}
 // CAT control (ubitx_cat.cpp)
 // ---------------------------------------------------------------------------
 
-void checkCAT() {}
+void checkCAT() {
+    // Keep SDL alive during active_delay() — each tick calls checkCAT(),
+    // so the window renders and keyup events are seen even inside delay loops.
+    sdlPollEvents();
+}
 
 // ---------------------------------------------------------------------------
 // Setup menus (setup.cpp)

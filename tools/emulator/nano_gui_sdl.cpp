@@ -74,7 +74,9 @@ static void renderFrame() {
 }
 
 // Poll SDL events and update input state. Also renders at ~60 fps.
-static void pollEvents() {
+// Declared in sdl_input.h so hardware_stubs.cpp can call it from digitalRead()
+// and checkCAT(), keeping button-hold loops and active_delay() responsive.
+void sdlPollEvents() {
     SDL_Event ev;
     while (SDL_PollEvent(&ev)) {
         switch (ev.type) {
@@ -86,6 +88,7 @@ static void pollEvents() {
             exit(0);
 
         case SDL_KEYDOWN:
+            if (ev.key.repeat) break;  // ignore OS key-repeat; one press = one encoder tick
             switch (ev.key.keysym.sym) {
             case SDLK_UP:       g_enc_delta++;      break;
             case SDLK_DOWN:     g_enc_delta--;      break;
@@ -185,14 +188,16 @@ void displayPixel(unsigned int px, unsigned int py, unsigned int color) {
 void displayHline(unsigned int xc, unsigned int yc, unsigned int len, unsigned int color) {
     if (yc >= 240) return;
     uint16_t col = (uint16_t)color;
-    for (unsigned int dx = 0; dx < len && xc + dx < 320; dx++)
+    // Hardware quickFill(x,y, x+l,y) is inclusive: draws l+1 pixels.
+    for (unsigned int dx = 0; dx <= len && xc + dx < 320; dx++)
         g_fb[yc][xc + dx] = col;
 }
 
 void displayVline(unsigned int xc, unsigned int yc, unsigned int len, unsigned int color) {
     if (xc >= 320) return;
     uint16_t col = (uint16_t)color;
-    for (unsigned int dy = 0; dy < len && yc + dy < 240; dy++)
+    // Hardware quickFill(x,y, x,y+l) is inclusive: draws l+1 pixels.
+    for (unsigned int dy = 0; dy <= len && yc + dy < 240; dy++)
         g_fb[yc + dy][xc] = col;
 }
 
@@ -287,7 +292,7 @@ void displayText(char* text, int x1, int y1, int wd, int ht, int color, int back
 // ---------------------------------------------------------------------------
 
 boolean readTouch() {
-    pollEvents();
+    sdlPollEvents();
     if (g_touched) {
         ts_point.x = g_touch_x;
         ts_point.y = g_touch_y;
@@ -309,7 +314,7 @@ void setupTouch() {
 // ---------------------------------------------------------------------------
 
 int enc_read() {
-    pollEvents();
+    sdlPollEvents();
     int delta = g_enc_delta;
     g_enc_delta = 0;
     return delta;
