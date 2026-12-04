@@ -73,6 +73,59 @@ No flashing, no serial port, no radio needed.
 
 ---
 
+## Scope: what the emulator can and cannot test
+
+**What it covers:**
+- Everything drawn on the 320×240 display — VFO frequency, mode buttons, status bar, menus, dialogs, callsign
+- Touch input — button taps, frequency entry keypad
+- Encoder turns and button presses
+- EEPROM-backed settings — frequencies, callsign, any value read/written via `EEPROM.get` / `EEPROM.put`
+- Menu navigation and all UI state machines in `ubitx_ui.cpp`
+
+**What it does not cover:**
+- RF — Si5351 calls are silent; frequencies shown are correct but nothing is transmitted
+- CW keying and morse tone — `keyer.cpp` and `morse.cpp` are no-ops
+- CAT/serial control — `checkCAT()` is a no-op; no serial port is opened
+- Setup menu (`doSetup2()`) — stubbed as a no-op; calibration must be done on hardware
+- Any behavior that depends on real hardware timing (AGC, PTT, Band switching)
+
+The emulator is a **UI correctness tool**, not a full radio simulator. If a change is purely about what appears on screen and how the user interacts with it, the emulator is sufficient. If it touches RF, timing, or hardware registers, test on the radio.
+
+---
+
+## Adding a new firmware file to the emulator
+
+When you add a new `.cpp` file to the firmware and it contains UI code (draws to the display, reads the encoder, reads EEPROM), you need to register it in the emulator build.
+
+**The rule — a file belongs in the emulator build if:**
+- It calls display functions (`displayText`, `displayFillrect`, `displayRect`, etc.), AND
+- It does **not** directly access hardware registers (`TCCR`, `OCR`, `PORTB`, etc.), AND
+- It does **not** include driver headers like `ubitx_si5351.h`, `keyer.h`, or `morse.h` that have no emulator stub
+
+If a file calls both UI functions and hardware registers, it cannot be included as-is. Split the hardware part into a separate file and include only the UI part.
+
+**How to add it:**
+
+Open `tools/emulator/CMakeLists.txt` and add one line inside the `add_executable` block:
+
+```cmake
+add_executable(ubitx_emulator
+    main.cpp
+    nano_gui_sdl.cpp
+    hardware_stubs.cpp
+    "${FW}/ubitx_ui.cpp"
+    "${FW}/callsign.cpp"
+    "${FW}/ubitx-v6-vu3ixc.ino"
+    "${FW}/your_new_file.cpp"    ← add here
+)
+```
+
+Then run `build.bat`. CMake will pick up the change automatically — no other configuration needed.
+
+**If the new file pulls in a header that does not exist on the PC** (e.g. an AVR-only header), add a stub header under `tools/emulator/include/` with the minimum declarations needed to make it compile. See `Wire.h` and `SPI.h` as examples — they declare the class interface but all methods are no-ops.
+
+---
+
 ## What is committed vs generated
 
 **Committed to git** (present after `git clone`):
