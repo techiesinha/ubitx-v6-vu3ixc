@@ -9,7 +9,7 @@
  *   Left 640px  = 2× scaled 320×240 display (firmware framebuffer).
  *   Right 320px = 2× scaled 160×240 help panel (key bindings legend).
  *
- * Mouse left-click      → touch event at display coordinates (left pane only).
+ * Mouse left click      → touch event at display coordinates (left pane only).
  * Up / Down arrows     → encoder tick (±1).
  * Left / Right arrows  → encoder fast-step (±10).
  * Enter (tap)          → encoder button click.
@@ -45,25 +45,25 @@
 // SDL state
 // ---------------------------------------------------------------------------
 
-static SDL_Window*   g_win  = nullptr;
-static SDL_Renderer* g_rend = nullptr;
-static SDL_Texture*  g_tex  = nullptr;
+static SDL_Window*   gWin  = nullptr;
+static SDL_Renderer* gRend = nullptr;
+static SDL_Texture*  gTex  = nullptr;
 
 // 16-bit RGB565 framebuffer [row y][col x]
 // Columns 0..319 = firmware display; columns 320..479 = help panel.
-static uint16_t g_fb[DISPLAY_H][TOTAL_W];
+static uint16_t gFb[DISPLAY_H][TOTAL_W];
 
 // ---------------------------------------------------------------------------
 // Input state (written here, shared via sdl_input.h with hardware_stubs.cpp)
 // ---------------------------------------------------------------------------
 
-volatile int  g_enc_delta    = 0;     // read + cleared by enc_read()
-volatile bool g_sdl_btn_down = false; // read by digitalRead(FBUTTON) in hardware_stubs.cpp
-static bool     g_enter_held     = false; // Enter key is physically down
-static uint32_t g_btn_release_at = 0;    // earliest tick to release (0 = none pending)
-static volatile bool g_touched = false;
-static volatile int  g_touch_x = 0;
-static volatile int  g_touch_y = 0;
+volatile int  gEncDelta    = 0;     // read + cleared by enc_read()
+volatile bool gBtnDown = false; // read by digitalRead(FBUTTON) in hardware_stubs.cpp
+static bool     gEnterHeld     = false; // Enter key is physically down
+static uint32_t gBtnReleaseAt = 0;    // earliest tick to release (0 = none pending)
+static volatile bool gTouched = false;
+static volatile int  gTouchX = 0;
+static volatile int  gTouchY = 0;
 
 // ---------------------------------------------------------------------------
 // Point (extern in nano_gui.h)
@@ -87,57 +87,57 @@ static void renderPanel();  // defined after font table; forward-declared for re
 // renderPanel() is called every frame so any stray write to cols 320-479
 // cannot permanently corrupt the help panel.
 static void renderFrame() {
-    if (!g_tex) return;
+    if (!gTex) return;
     renderPanel();
-    SDL_UpdateTexture(g_tex, nullptr, g_fb, TOTAL_W * (int)sizeof(uint16_t));
-    SDL_RenderClear(g_rend);
-    SDL_RenderCopy(g_rend, g_tex, nullptr, nullptr);
-    SDL_RenderPresent(g_rend);
+    SDL_UpdateTexture(gTex, nullptr, gFb, TOTAL_W * (int)sizeof(uint16_t));
+    SDL_RenderClear(gRend);
+    SDL_RenderCopy(gRend, gTex, nullptr, nullptr);
+    SDL_RenderPresent(gRend);
 }
 
 // Poll SDL events and update input state. Also renders at ~60 fps.
 // Declared in sdl_input.h so hardware_stubs.cpp can call it from digitalRead()
-// and checkCAT(), keeping button-hold loops and active_delay() responsive.
+// and checkCAT(), keeping button hold loops and active_delay() responsive.
 void sdlPollEvents() {
     // Guard: digitalRead() and checkCAT() call this before displayInit() is ever
     // possible in a modified setup(). SDL_PollEvent on uninitialized SDL is UB.
-    if (!g_win) return;
+    if (!gWin) return;
 
     SDL_Event ev;
     while (SDL_PollEvent(&ev)) {
         switch (ev.type) {
         case SDL_QUIT:
             EEPROM.commit();
-            SDL_DestroyTexture(g_tex);
-            SDL_DestroyRenderer(g_rend);
-            SDL_DestroyWindow(g_win);
+            SDL_DestroyTexture(gTex);
+            SDL_DestroyRenderer(gRend);
+            SDL_DestroyWindow(gWin);
             SDL_Quit();
             exit(0);
 
         case SDL_KEYDOWN:
-            if (ev.key.repeat) break;  // ignore OS key-repeat; one press = one encoder tick
+            if (ev.key.repeat) break;  // ignore OS key repeat; one press = one encoder tick
             switch (ev.key.keysym.sym) {
-            case SDLK_UP:    if (g_enc_delta <  1000) g_enc_delta++;      break;
-            case SDLK_DOWN:  if (g_enc_delta > -1000) g_enc_delta--;      break;
-            case SDLK_RIGHT: if (g_enc_delta <=  990) g_enc_delta += 10;  break;
-            case SDLK_LEFT:  if (g_enc_delta >= -990) g_enc_delta -= 10;  break;
+            case SDLK_UP:    if (gEncDelta <  1000) gEncDelta++;      break;
+            case SDLK_DOWN:  if (gEncDelta > -1000) gEncDelta--;      break;
+            case SDLK_RIGHT: if (gEncDelta <=  990) gEncDelta += 10;  break;
+            case SDLK_LEFT:  if (gEncDelta >= -990) gEncDelta -= 10;  break;
             case SDLK_RETURN:
-                g_enter_held     = true;
-                g_sdl_btn_down   = true;
-                g_btn_release_at = SDL_GetTicks() + 100; // 100 ms minimum for debounce
+                gEnterHeld     = true;
+                gBtnDown   = true;
+                gBtnReleaseAt = SDL_GetTicks() + 100; // 100 ms minimum for debounce
                 break;
             }
             break;
 
         case SDL_KEYUP:
             if (ev.key.keysym.sym == SDLK_RETURN) {
-                g_enter_held = false;
+                gEnterHeld = false;
                 // If min hold already elapsed, release immediately.
                 // If not, the timer above releases at the 100 ms mark.
                 // Use subtraction (not >=) so uint32_t wraparound is safe.
-                if ((int32_t)(SDL_GetTicks() - g_btn_release_at) >= 0) {
-                    g_sdl_btn_down   = false;
-                    g_btn_release_at = 0;
+                if ((int32_t)(SDL_GetTicks() - gBtnReleaseAt) >= 0) {
+                    gBtnDown   = false;
+                    gBtnReleaseAt = 0;
                 }
             }
             break;
@@ -146,29 +146,29 @@ void sdlPollEvents() {
             if (ev.button.button == SDL_BUTTON_LEFT) {
                 // Window is 2× scaled. Divide by 2 to get logical coordinates.
                 // Ignore clicks in the right panel (logical x >= DISPLAY_W).
-                int bx = ev.button.x / 2;
-                int by = ev.button.y / 2;
-                if (bx >= 0 && bx < DISPLAY_W && by >= 0 && by < DISPLAY_H) {
-                    g_touch_x = bx;
-                    g_touch_y = by;
-                    g_touched = true;
+                int btnX = ev.button.x / 2;
+                int btnY = ev.button.y / 2;
+                if (btnX >= 0 && btnX < DISPLAY_W && btnY >= 0 && btnY < DISPLAY_H) {
+                    gTouchX = btnX;
+                    gTouchY = btnY;
+                    gTouched = true;
                 }
             }
             break;
 
         case SDL_MOUSEBUTTONUP:
             if (ev.button.button == SDL_BUTTON_LEFT)
-                g_touched = false;
+                gTouched = false;
             break;
 
         case SDL_MOUSEMOTION:
             if (ev.motion.state & SDL_BUTTON_LMASK) {
                 // Only update touch coords while drag stays within display area.
-                int mx = ev.motion.x / 2;
-                int my = ev.motion.y / 2;
-                if (mx >= 0 && mx < DISPLAY_W && my >= 0 && my < DISPLAY_H) {
-                    g_touch_x = mx;
-                    g_touch_y = my;
+                int motX = ev.motion.x / 2;
+                int motY = ev.motion.y / 2;
+                if (motX >= 0 && motX < DISPLAY_W && motY >= 0 && motY < DISPLAY_H) {
+                    gTouchX = motX;
+                    gTouchY = motY;
                 }
             }
             break;
@@ -176,13 +176,13 @@ void sdlPollEvents() {
     }
 
     // Release once key is up AND the minimum hold time has elapsed.
-    // While Enter is still held, g_enter_held stays true so the timer never
+    // While Enter is still held, gEnterHeld stays true so the timer never
     // fires — the firmware measures the real hold duration itself.
     // Use subtraction (not >=) so uint32_t wraparound is safe.
-    if (!g_enter_held && g_btn_release_at > 0 &&
-            (int32_t)(SDL_GetTicks() - g_btn_release_at) >= 0) {
-        g_sdl_btn_down   = false;
-        g_btn_release_at = 0;
+    if (!gEnterHeld && gBtnReleaseAt > 0 &&
+            (int32_t)(SDL_GetTicks() - gBtnReleaseAt) >= 0) {
+        gBtnDown   = false;
+        gBtnReleaseAt = 0;
     }
 
     // Throttled render: at most 60 fps.
@@ -195,7 +195,7 @@ void sdlPollEvents() {
 }
 
 // ---------------------------------------------------------------------------
-// Help panel — drawn once into the right 160 columns of g_fb.
+// Help panel — drawn once into the right 160 columns of gFb.
 // All firmware display functions bound their writes to x < DISPLAY_W so this
 // area is never overwritten by firmware rendering.
 //
@@ -313,13 +313,13 @@ static void panelFill(int x1, int y1, int wd, int ht, uint16_t color) {
     // that would arise from computing y1 + ht directly.
     for (int row = y1; row - y1 < ht && row < DISPLAY_H; row++)
         for (int col = x1; col - x1 < wd && col < TOTAL_W; col++)
-            if (row >= 0 && col >= 0) g_fb[row][col] = color;
+            if (row >= 0 && col >= 0) gFb[row][col] = color;
 }
 
 static void panelHline(int x1, int y1, int wd, uint16_t color) {
     if (y1 < 0 || y1 >= DISPLAY_H) return;
     for (int col = x1; col - x1 < wd && col < TOTAL_W; col++)
-        if (col >= 0) g_fb[y1][col] = color;
+        if (col >= 0) gFb[y1][col] = color;
 }
 
 static void panelChar5x7(int x1, int y1, unsigned char ch, uint16_t fg, uint16_t bg) {
@@ -331,7 +331,7 @@ static void panelChar5x7(int x1, int y1, unsigned char ch, uint16_t fg, uint16_t
             int px = x1 + col;
             int py = y1 + row;
             if (px >= 0 && px < TOTAL_W && py >= 0 && py < DISPLAY_H)
-                g_fb[py][px] = (row < PFONT_H && (bits & (1 << row))) ? fg : bg;
+                gFb[py][px] = (row < PFONT_H && (bits & (1 << row))) ? fg : bg;
         }
     }
 }
@@ -346,40 +346,40 @@ static void panelStr5x7(const char* text, int x1, int y1, uint16_t fg, uint16_t 
 }
 
 static void renderPanel() {
-    const uint16_t BG  = 0x1082;         // ~RGB(16,16,16) very dark
-    const uint16_t SEP = 0x4208;         // ~RGB(64,64,64) separator / version text
-    const uint16_t HDR = DISPLAY_YELLOW; // section headers
-    const uint16_t TXT = DISPLAY_LIGHTGREY;
-    const uint16_t TTL = DISPLAY_CYAN;   // title
+    const uint16_t bgColor     = 0x1082;         // ~RGB(16,16,16) very dark
+    const uint16_t sepColor    = 0x4208;         // ~RGB(64,64,64) separator / version text
+    const uint16_t headerColor = DISPLAY_YELLOW; // section headers
+    const uint16_t textColor   = DISPLAY_LIGHTGREY;
+    const uint16_t titleColor  = DISPLAY_CYAN;   // title
 
-    const int PX = DISPLAY_W;        // 320: panel left edge
-    const int MX = PX + 4;           // 324: text margin
-    const int INDENT = MX + PFONT_ADVANCE;// 330: indented entries
-    const int DW = PANEL_W - 6;      // 154: divider width
+    const int panelX  = DISPLAY_W;               // 320: panel left edge
+    const int marginX = panelX + 4;              // 324: text margin
+    const int indentX = marginX + PFONT_ADVANCE; // 330: indented entries
+    const int dividerW = PANEL_W - 6;            // 154: divider width
 
-    panelFill(PX, 0, PANEL_W, DISPLAY_H, BG);
+    panelFill(panelX, 0, PANEL_W, DISPLAY_H, bgColor);
     for (int row = 0; row < DISPLAY_H; row++)
-        g_fb[row][PX] = SEP;
+        gFb[row][panelX] = sepColor;
 
-    int ly = 3;
-    panelStr5x7(EMULATOR_NAME,    MX, ly, TTL, BG); ly += PFONT_LEADING + 1;
-    panelStr5x7(EMULATOR_VERSION, MX, ly, SEP, BG); ly += PFONT_LEADING + 2;
-    panelHline(MX, ly, DW, SEP);                    ly += 4;
+    int lineY = 3;
+    panelStr5x7(EMULATOR_NAME,    marginX, lineY, titleColor, bgColor); lineY += PFONT_LEADING + 1;
+    panelStr5x7(EMULATOR_VERSION, marginX, lineY, sepColor,   bgColor); lineY += PFONT_LEADING + 2;
+    panelHline(marginX, lineY, dividerW, sepColor);                      lineY += 4;
 
-    panelStr5x7("TOUCH",      MX, ly, HDR, BG); ly += PFONT_LEADING + 1;
-    panelStr5x7("Left click", INDENT, ly, TXT, BG); ly += PFONT_LEADING + 4;
+    panelStr5x7("TOUCH",      marginX, lineY, headerColor, bgColor); lineY += PFONT_LEADING + 1;
+    panelStr5x7("Left click", indentX, lineY, textColor,   bgColor); lineY += PFONT_LEADING + 4;
 
-    panelHline(MX, ly, DW, SEP);                    ly += 4;
+    panelHline(marginX, lineY, dividerW, sepColor);                      lineY += 4;
 
-    panelStr5x7("ENCODER",               MX, ly, HDR, BG); ly += PFONT_LEADING + 1;
-    panelStr5x7("Up/Dn Arrow  = +/-1",  INDENT, ly, TXT, BG); ly += PFONT_LEADING;
-    panelStr5x7("Lt/Rt Arrow  = +/-10", INDENT, ly, TXT, BG); ly += PFONT_LEADING + 4;
+    panelStr5x7("ENCODER",               marginX, lineY, headerColor, bgColor); lineY += PFONT_LEADING + 1;
+    panelStr5x7("Up/Dn Arrow  = +/-1",  indentX, lineY, textColor,   bgColor); lineY += PFONT_LEADING;
+    panelStr5x7("Lt/Rt Arrow  = +/-10", indentX, lineY, textColor,   bgColor); lineY += PFONT_LEADING + 4;
 
-    panelHline(MX, ly, DW, SEP);                    ly += 4;
+    panelHline(marginX, lineY, dividerW, sepColor);                      lineY += 4;
 
-    panelStr5x7("ENCODER BUTTON",         MX, ly, HDR, BG); ly += PFONT_LEADING + 1;
-    panelStr5x7("Tap  Enter = click",    INDENT, ly, TXT, BG); ly += PFONT_LEADING;
-    panelStr5x7("Hold Enter = long",     INDENT, ly, TXT, BG);
+    panelStr5x7("ENCODER BUTTON",      marginX, lineY, headerColor, bgColor); lineY += PFONT_LEADING + 1;
+    panelStr5x7("Tap  Enter = click",  indentX, lineY, textColor,   bgColor); lineY += PFONT_LEADING;
+    panelStr5x7("Hold Enter = long",   indentX, lineY, textColor,   bgColor);
 }
 
 // ---------------------------------------------------------------------------
@@ -392,25 +392,25 @@ void displayInit() {
         exit(1);
     }
 
-    g_win = SDL_CreateWindow(
+    gWin = SDL_CreateWindow(
         EMULATOR_NAME "  " EMULATOR_VERSION,
         SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
         TOTAL_W * 2, DISPLAY_H * 2, 0);
-    if (!g_win) { fprintf(stderr, "SDL_CreateWindow: %s\n", SDL_GetError()); exit(1); }
+    if (!gWin) { fprintf(stderr, "SDL_CreateWindow: %s\n", SDL_GetError()); exit(1); }
 
-    g_rend = SDL_CreateRenderer(g_win, -1,
+    gRend = SDL_CreateRenderer(gWin, -1,
         SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
-    if (!g_rend)
-        g_rend = SDL_CreateRenderer(g_win, -1, SDL_RENDERER_SOFTWARE);
-    if (!g_rend) { fprintf(stderr, "SDL_CreateRenderer: %s\n", SDL_GetError()); exit(1); }
+    if (!gRend)
+        gRend = SDL_CreateRenderer(gWin, -1, SDL_RENDERER_SOFTWARE);
+    if (!gRend) { fprintf(stderr, "SDL_CreateRenderer: %s\n", SDL_GetError()); exit(1); }
 
-    g_tex = SDL_CreateTexture(g_rend,
+    gTex = SDL_CreateTexture(gRend,
         SDL_PIXELFORMAT_RGB565,
         SDL_TEXTUREACCESS_STREAMING,
         TOTAL_W, DISPLAY_H);
-    if (!g_tex) { fprintf(stderr, "SDL_CreateTexture: %s\n", SDL_GetError()); exit(1); }
+    if (!gTex) { fprintf(stderr, "SDL_CreateTexture: %s\n", SDL_GetError()); exit(1); }
 
-    memset(g_fb, 0, sizeof(g_fb));
+    memset(gFb, 0, sizeof(gFb));
     gfxFont = &ubitx_font;
     // renderPanel() is called by renderFrame() on every frame; no need to call it here.
 }
@@ -420,37 +420,37 @@ void displayInit() {
 // ---------------------------------------------------------------------------
 
 void displayClear(unsigned int color) {
-    uint16_t col = (uint16_t)color;
+    uint16_t pixColor = (uint16_t)color;
     for (int row = 0; row < DISPLAY_H; row++)
-        for (int col2 = 0; col2 < DISPLAY_W; col2++)
-            g_fb[row][col2] = col;
+        for (int colIdx = 0; colIdx < DISPLAY_W; colIdx++)
+            gFb[row][colIdx] = pixColor;
 }
 
 void displayPixel(unsigned int px, unsigned int py, unsigned int color) {
     if (px < DISPLAY_W && py < DISPLAY_H)
-        g_fb[py][px] = (uint16_t)color;
+        gFb[py][px] = (uint16_t)color;
 }
 
 void displayHline(unsigned int xc, unsigned int yc, unsigned int len, unsigned int color) {
     if (yc >= 240 || xc >= 320) return;
     // Hardware quickFill(x,y, x+l,y) is inclusive: draws l+1 pixels.
-    // Pre-clamp end coordinate; the (x_end < xc) check catches unsigned overflow.
-    unsigned int x_end = xc + len;
-    if (x_end >= 320 || x_end < xc) x_end = 319;
-    uint16_t col = (uint16_t)color;
-    for (unsigned int px = xc; px <= x_end; px++)
-        g_fb[yc][px] = col;
+    // Pre-clamp end coordinate; the (xEnd < xc) check catches unsigned overflow.
+    unsigned int xEnd = xc + len;
+    if (xEnd >= 320 || xEnd < xc) xEnd = 319;
+    uint16_t pixColor = (uint16_t)color;
+    for (unsigned int px = xc; px <= xEnd; px++)
+        gFb[yc][px] = pixColor;
 }
 
 void displayVline(unsigned int xc, unsigned int yc, unsigned int len, unsigned int color) {
     if (xc >= 320 || yc >= 240) return;
     // Hardware quickFill(x,y, x,y+l) is inclusive: draws l+1 pixels.
-    // Pre-clamp end coordinate; the (y_end < yc) check catches unsigned overflow.
-    unsigned int y_end = yc + len;
-    if (y_end >= 240 || y_end < yc) y_end = 239;
-    uint16_t col = (uint16_t)color;
-    for (unsigned int py = yc; py <= y_end; py++)
-        g_fb[py][xc] = col;
+    // Pre-clamp end coordinate; the (yEnd < yc) check catches unsigned overflow.
+    unsigned int yEnd = yc + len;
+    if (yEnd >= 240 || yEnd < yc) yEnd = 239;
+    uint16_t pixColor = (uint16_t)color;
+    for (unsigned int py = yc; py <= yEnd; py++)
+        gFb[py][xc] = pixColor;
 }
 
 void displayRect(unsigned int xc, unsigned int yc, unsigned int wd, unsigned int ht, unsigned int color) {
@@ -465,12 +465,12 @@ void displayRect(unsigned int xc, unsigned int yc, unsigned int wd, unsigned int
 void displayFillrect(unsigned int xc, unsigned int yc, unsigned int wd, unsigned int ht, unsigned int color) {
     if (xc >= 320 || yc >= 240) return;
     // Pre-clamp end coordinates; the (end < start) check catches unsigned overflow.
-    unsigned int x_end = xc + wd; if (x_end >= 320 || x_end < xc) x_end = 319;
-    unsigned int y_end = yc + ht; if (y_end >= 240 || y_end < yc) y_end = 239;
-    uint16_t col = (uint16_t)color;
-    for (unsigned int row = yc; row <= y_end; row++)
-        for (unsigned int col2 = xc; col2 <= x_end; col2++)
-            g_fb[row][col2] = col;
+    unsigned int xEnd = xc + wd; if (xEnd >= 320 || xEnd < xc) xEnd = 319;
+    unsigned int yEnd = yc + ht; if (yEnd >= 240 || yEnd < yc) yEnd = 239;
+    uint16_t pixColor = (uint16_t)color;
+    for (unsigned int row = yc; row <= yEnd; row++)
+        for (unsigned int colIdx = xc; colIdx <= xEnd; colIdx++)
+            gFb[row][colIdx] = pixColor;
 }
 
 // ---------------------------------------------------------------------------
@@ -484,25 +484,25 @@ void displayChar(int16_t cx, int16_t cy, unsigned char ch, uint16_t color, uint1
     uint8_t last  = gfxFont->last;
     if (ch < first || ch > last) return;
 
-    uint8_t  ci     = ch - first;
-    GFXglyph* glyph  = &gfxFont->glyph[ci];
-    uint8_t*  bitmap = gfxFont->bitmap;
+    uint8_t   charIdx = ch - first;
+    GFXglyph* glyph   = &gfxFont->glyph[charIdx];
+    uint8_t*  bitmap  = gfxFont->bitmap;
 
-    uint16_t bo = glyph->bitmapOffset;
-    uint8_t  gw = glyph->width;
-    uint8_t  gh = glyph->height;
-    int8_t   xo = glyph->xOffset;
-    int8_t   yo = glyph->yOffset;
+    uint16_t bitmapOff = glyph->bitmapOffset;
+    uint8_t  glyphW    = glyph->width;
+    uint8_t  glyphH    = glyph->height;
+    int8_t   xOff      = glyph->xOffset;
+    int8_t   yOff      = glyph->yOffset;
 
     uint8_t bits = 0; uint16_t bit = 0;
 
-    for (uint8_t row = 0; row < gh; row++) {
-        for (uint8_t col = 0; col < gw; col++) {
-            if (!(bit++ & 7)) bits = bitmap[bo++];
-            int px = cx + xo + col;
-            int py = cy + yo + row;
+    for (uint8_t row = 0; row < glyphH; row++) {
+        for (uint8_t col = 0; col < glyphW; col++) {
+            if (!(bit++ & 7)) bits = bitmap[bitmapOff++];
+            int px = cx + xOff + col;
+            int py = cy + yOff + row;
             if (px >= 0 && px < DISPLAY_W && py >= 0 && py < DISPLAY_H)
-                g_fb[py][px] = (bits & 0x80) ? color : bg;
+                gFb[py][px] = (bits & 0x80) ? color : bg;
             bits <<= 1;
         }
     }
@@ -510,15 +510,15 @@ void displayChar(int16_t cx, int16_t cy, unsigned char ch, uint16_t color, uint1
 
 int displayTextExtent(char* text) {
     if (!gfxFont || !text) return 0;
-    int ext = 0;
+    int totalWidth = 0;
     uint8_t first = gfxFont->first;
     uint8_t last  = gfxFont->last;
     while (*text) {
         uint8_t ch = (uint8_t)*text++;
         if (ch >= first && ch <= last)
-            ext += gfxFont->glyph[ch - first].xAdvance;
+            totalWidth += gfxFont->glyph[ch - first].xAdvance;
     }
-    return ext;
+    return totalWidth;
 }
 
 void displayRawText(char* text, int x1, int y1, int color, int background) {
@@ -528,10 +528,10 @@ void displayRawText(char* text, int x1, int y1, int color, int background) {
     while (*text) {
         uint8_t ch = (uint8_t)*text++;
         if (ch >= first && ch <= last) {
-            GFXglyph* g = &gfxFont->glyph[ch - first];
-            if (g->width > 0 && g->height > 0)
+            GFXglyph* glyph = &gfxFont->glyph[ch - first];
+            if (glyph->width > 0 && glyph->height > 0)
                 displayChar(x1, y1 + TEXT_LINE_HEIGHT, ch, (uint16_t)color, (uint16_t)background);
-            x1 += g->xAdvance;
+            x1 += glyph->xAdvance;
         }
     }
 }
@@ -540,9 +540,9 @@ void displayText(char* text, int x1, int y1, int wd, int ht, int color, int back
     displayFillrect(x1, y1, wd, ht, (unsigned int)background);
     displayRect(x1, y1, wd, ht, (unsigned int)border);
     if (!text || !*text) return;
-    int tx = x1 + (wd - displayTextExtent(text)) / 2;
-    int ty = y1 + (ht - TEXT_LINE_HEIGHT) / 2;
-    displayRawText(text, tx, ty, color, background);
+    int textX = x1 + (wd - displayTextExtent(text)) / 2;
+    int textY = y1 + (ht - TEXT_LINE_HEIGHT) / 2;
+    displayRawText(text, textX, textY, color, background);
 }
 
 // ---------------------------------------------------------------------------
@@ -551,20 +551,20 @@ void displayText(char* text, int x1, int y1, int wd, int ht, int color, int back
 
 boolean readTouch() {
     sdlPollEvents();
-    if (g_touched) {
-        ts_point.x = g_touch_x;
-        ts_point.y = g_touch_y;
+    if (gTouched) {
+        ts_point.x = gTouchX;
+        ts_point.y = gTouchY;
         return true;
     }
     return false;
 }
 
 void scaleTouch(struct Point*) {
-    // No-op: mouse coordinates are already in display space.
+    // Mouse coordinates are already in display space; no scaling needed.
 }
 
 void setupTouch() {
-    // No-op: no hardware calibration needed in the emulator.
+    // No hardware calibration needed in the emulator.
 }
 
 // ---------------------------------------------------------------------------
@@ -573,7 +573,7 @@ void setupTouch() {
 
 int enc_read() {
     sdlPollEvents();
-    int delta = g_enc_delta;
-    g_enc_delta = 0;
+    int delta = gEncDelta;
+    gEncDelta = 0;
     return delta;
 }

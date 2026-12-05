@@ -2,7 +2,7 @@
 
 Compiles the firmware's UI code on a Windows PC and renders the 320×240 display in an SDL2 window. No hardware required. Use it to see your UI changes immediately without flashing the radio.
 
-**Platform: Windows only.** The build toolchain (MSYS2 + MinGW64) and the `launch.bat` script are Windows-specific. The emulator code itself is portable C++/SDL2, but no build script or setup instructions are provided for Linux or macOS.
+**Platform: Windows only.** The build toolchain (MSYS2 + MinGW64) and the `launch.bat` script are Windows specific. The emulator code itself is portable C++/SDL2, but no build script or setup instructions are provided for Linux or macOS.
 
 <details>
 <summary>How it works</summary>
@@ -13,7 +13,7 @@ The emulator compiles the **real firmware files** (`ubitx_ui.cpp`, `callsign.cpp
 |---|---|
 | `nano_gui.cpp` (ILI9341 SPI display driver) | `nano_gui_sdl.cpp` — writes pixels to an SDL2 window |
 | `encoder.cpp` | Arrow keys on keyboard |
-| `ubitx_si5351.cpp`, `keyer.cpp`, `morse.cpp` | Silent no-ops |
+| `ubitx_si5351.cpp`, `keyer.cpp`, `morse.cpp` | Silent stubs |
 | Arduino `EEPROM` | `eeprom.bin` file next to the exe — frequencies and settings persist between runs |
 | `digitalRead(FBUTTON)` | Enter key (tap = click, hold ~3 s = long press) |
 
@@ -70,7 +70,7 @@ The emulator is not isolated from the UI code — it compiles and links the UI c
 </details>
 
 <details>
-<summary>Prerequisites (one-time)</summary>
+<summary>Prerequisites (one time)</summary>
 
 Install [MSYS2](https://www.msys2.org). After installation, open the **MSYS2 MinGW64** terminal — the one labelled **MinGW64**, not MSYS2 or UCRT64 — and run:
 
@@ -80,7 +80,7 @@ pacman -S mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake mingw-w64-x86_64-SDL2 ming
 
 This installs the C++ compiler, CMake, SDL2, and make. You only do this once per machine. **Internet is required only for this step.** All subsequent builds are fully offline — `launch.bat` uses only the tools and libraries already on disk.
 
-> **Note on SDL2 and SDL3:** MSYS2's SDL2 package is actually sdl2-compat — an SDL2-compatible API layer built on top of SDL3. This means the emulator needs both `SDL2.dll` and `SDL3.dll` at runtime. CMake's post-build step copies both from your local MSYS2 installation (`C:\msys64\mingw64\bin\`) — no internet required, no download happens at build time.
+> **Note on SDL2 and SDL3:** MSYS2's SDL2 package is actually sdl2-compat — an SDL2 compatible API layer built on top of SDL3. This means the emulator needs both `SDL2.dll` and `SDL3.dll` at runtime. CMake's post build step copies both from your local MSYS2 installation (`C:\msys64\mingw64\bin\`) — no internet required, no download happens at build time.
 
 </details>
 
@@ -94,12 +94,12 @@ tools\emulator\launch.bat
 ```
 
 The script:
-1. Configures the build with CMake (always runs; fast no-op when nothing changed)
+1. Configures the build with CMake (always runs; fast stub when nothing changed)
 2. Compiles only the files that changed since the last build
 3. Copies the required SDL DLLs next to the exe
 4. Launches the emulator
 
-The first build takes about 10-15 seconds. Subsequent builds after a single-file change take 2-3 seconds.
+The first build takes about 10 to 15 seconds. Subsequent builds after a single file change take 2 to 3 seconds.
 
 </details>
 
@@ -116,7 +116,7 @@ Enter  (hold ~3 s)          Encoder button long press (opens setup menu)
 Left mouse click            Touch screen tap  (firmware display area only)
 ```
 
-The right-hand help panel inside the window shows the same reference at a glance.
+The right hand help panel inside the window shows the same reference at a glance.
 
 </details>
 
@@ -130,7 +130,7 @@ The cycle is:
 ```
 1. Edit the firmware UI file — ubitx_ui.cpp, callsign.cpp, or the .ino
 2. Close the emulator window if it is already running
-3. Run launch.bat — only changed files recompile (2-3 seconds for a single file)
+3. Run launch.bat — only changed files recompile (2 to 3 seconds for a single file)
 4. The emulator launches automatically
 5. Test the change with keyboard and mouse
 6. Repeat from step 1
@@ -153,7 +153,7 @@ No flashing, no serial port, no radio needed.
 - Everything drawn on the 320×240 display — VFO frequency, mode buttons, status bar, menus, dialogs, callsign
 - Touch input — button taps, frequency entry keypad
 - Encoder turns and button presses
-- EEPROM-backed settings — frequencies, callsign, any value read/written via EEPROM.get / EEPROM.put
+- EEPROM backed settings — frequencies, callsign, any value read/written via EEPROM.get / EEPROM.put
 - Menu navigation and all UI state machines in ubitx_ui.cpp
 ```
 
@@ -161,9 +161,9 @@ No flashing, no serial port, no radio needed.
 
 ```
 - RF — Si5351 calls are silent; frequencies shown are correct but nothing is transmitted
-- CW keying and morse tone — keyer.cpp and morse.cpp are no-ops
-- CAT/serial control — checkCAT() is a no-op; no serial port is opened
-- Frequency calibration and BFO setup — these write to Si5351 which is a no-op; must be done on hardware
+- CW keying and morse tone — keyer.cpp and morse.cpp are stubs
+- CAT/serial control — checkCAT() is a stub; no serial port is opened
+- Frequency calibration and BFO setup — these write to Si5351 which is a stub; must be done on hardware
 - Any behavior that depends on real hardware timing (AGC, PTT, Band switching)
 ```
 
@@ -203,7 +203,7 @@ Use only the bare filename — no path prefix. CMakeLists.txt automatically prep
 
 Then run `launch.bat`. CMake will pick up the change automatically — no other configuration needed.
 
-**If the new file pulls in a header that does not exist on the PC** (e.g. an AVR-only header), add a stub header under `tools/emulator/include/` with the minimum declarations needed to make it compile. See `Wire.h` and `SPI.h` as examples — they declare the class interface but all methods are no-ops.
+**If the new file pulls in a header that does not exist on the PC** (e.g. an AVR-only header), add a stub header under `tools/emulator/include/` with the minimum declarations needed to make it compile. See `Wire.h` and `SPI.h` as examples — they declare the class interface but all methods are stubs.
 
 </details>
 
@@ -215,16 +215,16 @@ Every file under `tools/emulator/` has a specific role. This table explains each
 | File | Role | Required? |
 |------|------|-----------|
 | `CMakeLists.txt` | Build recipe — lists source files, include paths, compiler flags, DLL copy steps | **Yes** — without it cmake has nothing to configure |
-| `launch.bat` | One-click script: runs cmake, runs make, launches the exe | No — you can run cmake + make manually; this is convenience only |
+| `launch.bat` | One click script: runs cmake, runs make, launches the exe | No — you can run cmake + make manually; this is convenience only |
 | `main.cpp` | Entry point — calls `setup()` once, then calls `loop()` forever | **Yes** — provides `main()`; without it the exe has no entry point |
 | `nano_gui_sdl.cpp` | SDL2 display + input — implements every function declared in `nano_gui.h` using an SDL2 window instead of SPI hardware | **Yes** — without it all display calls are unresolved symbols |
-| `hardware_stubs.cpp` | No-op implementations for Si5351, keyer, morse, encoder, CAT; also defines `Serial`, `EEPROM`, `Wire`, `SPI` singleton instances | **Yes** — without it all hardware function calls are unresolved symbols |
-| `sdl_input.h` | Shared volatile state (`g_sdl_btn_down`, `g_enc_delta`) and declaration of `sdlPollEvents()` — the bridge between `nano_gui_sdl.cpp` (writes input state) and `hardware_stubs.cpp` (reads it) | **Yes** — removing it breaks both files that include it |
+| `hardware_stubs.cpp` | Stub implementations for Si5351, keyer, morse, encoder, CAT; also defines `Serial`, `EEPROM`, `Wire`, `SPI` singleton instances | **Yes** — without it all hardware function calls are unresolved symbols |
+| `sdl_input.h` | Shared volatile state (`gBtnDown`, `gEncDelta`) and declaration of `sdlPollEvents()` — the bridge between `nano_gui_sdl.cpp` (writes input state) and `hardware_stubs.cpp` (reads it) | **Yes** — removing it breaks both files that include it |
 | `include/Arduino.h` | Arduino API shim — `millis()`, `delay()`, `pinMode()`, `digitalRead()`, `boolean`, `byte`, pin constants | **Yes** — every firmware file includes it; without it the firmware won't compile |
-| `include/EEPROM.h` | File-backed EEPROM — reads/writes `build/eeprom.bin` instead of the ATmega chip | **Yes** — firmware reads/writes EEPROM at startup; without it settings are lost every run |
-| `include/Wire.h` | I2C stub — declares `TwoWire` class with no-op methods | **Yes** — `ubitx.h` includes it; without it compilation fails |
-| `include/SPI.h` | SPI stub — declares `SPIClass` with no-op methods | **Yes** — `ubitx.h` includes it; without it compilation fails |
-| `include/avr/pgmspace.h` | PROGMEM shim — strips AVR-specific attributes so font arrays in `nano_gui.h` compile as plain C++ arrays on the PC | **Yes** — force-included before all TUs; without it PROGMEM is undefined and compilation fails |
+| `include/EEPROM.h` | File backed EEPROM — reads/writes `build/eeprom.bin` instead of the ATmega chip | **Yes** — firmware reads/writes EEPROM at startup; without it settings are lost every run |
+| `include/Wire.h` | I2C stub — declares `TwoWire` class with stub methods | **Yes** — `ubitx.h` includes it; without it compilation fails |
+| `include/SPI.h` | SPI stub — declares `SPIClass` with stub methods | **Yes** — `ubitx.h` includes it; without it compilation fails |
+| `include/avr/pgmspace.h` | PROGMEM shim — strips AVR-specific attributes so font arrays in `nano_gui.h` compile as plain C++ arrays on the PC | **Yes** — force included before all TUs; without it PROGMEM is undefined and compilation fails |
 | `.gitignore` | Excludes `build/` and `eeprom.bin` from git | No — only affects what git tracks |
 
 </details>
@@ -255,8 +255,8 @@ tools/emulator/
 ```
 tools/emulator/build/
   ubitx_emulator.exe      compiled binary
-  SDL2.dll                copied from MSYS2 by CMake post-build step
-  SDL3.dll                copied from MSYS2 by CMake post-build step
+  SDL2.dll                copied from MSYS2 by CMake post build step
+  SDL3.dll                copied from MSYS2 by CMake post build step
   eeprom.bin              created by the emulator on first run
 ```
 
@@ -269,10 +269,10 @@ A fresh clone on a new machine only needs MSYS2 installed, then `launch.bat` reg
 
 | Symptom | Cause | Fix |
 |---------|-------|-----|
-| `ERROR: MinGW64 not found at C:\msys64` | MSYS2 installed to a non-default path | Open `launch.bat` in a text editor and change the `set MINGW=C:\msys64\mingw64\bin` line to match your actual install path |
+| `ERROR: MinGW64 not found at C:\msys64` | MSYS2 installed to a non default path | Open `launch.bat` in a text editor and change the `set MINGW=C:\msys64\mingw64\bin` line to match your actual install path |
 | `CMake configure failed` | cmake not found, or source path corrupt | Make sure the MINGW path is correct; `launch.bat` must be run from within the repo — do not move it |
 | `Build failed` with `permission denied` on the exe | The emulator is still running from a previous build | Close the emulator window, then run `launch.bat` again |
-| Window opens then immediately crashes: `Failed loading SDL3 library` | `SDL3.dll` missing next to the exe | Run `launch.bat` again — the CMake post-build step copies it automatically; if it still fails, verify `SDL2` was installed via pacman in the MinGW64 terminal |
+| Window opens then immediately crashes: `Failed loading SDL3 library` | `SDL3.dll` missing next to the exe | Run `launch.bat` again — the CMake post build step copies it automatically; if it still fails, verify `SDL2` was installed via pacman in the MinGW64 terminal |
 | Antivirus quarantines or blocks `ubitx_emulator.exe` | Windows Defender (or other AV) flags MinGW-compiled executables as suspicious | Add `tools\emulator\build\` to your antivirus exclusion list. The exe is built from source you can inspect — it contains no malware |
 | `pacman: command not found` or package errors | Wrong MSYS2 terminal used | Use the **MSYS2 MinGW64** terminal (labelled MinGW64), not the plain MSYS2 or UCRT64 terminal |
 | Black console window appears behind the SDL window | Old build without `-mwindows` flag | Delete `tools\emulator\build\` and run `launch.bat` again to force a full rebuild |
@@ -286,12 +286,12 @@ A fresh clone on a new machine only needs MSYS2 installed, then `launch.bat` reg
 
 ```
 - Touch requires a held click — mouse clicks shorter than one frame (~16 ms) may not register.
-  Hold the mouse button briefly rather than single-clicking.
+  Hold the mouse button briefly rather than single clicking.
 
 - No RF output — Si5351 calls are silent stubs. Frequencies displayed are correct; nothing is
   transmitted.
 
-- Frequency calibration and BFO setup write to Si5351 which is a no-op in the emulator.
+- Frequency calibration and BFO setup write to Si5351 which is a stub in the emulator.
   These must be done on hardware.
 
 - EEPROM persists between runs — build/eeprom.bin stores frequencies and callsign.

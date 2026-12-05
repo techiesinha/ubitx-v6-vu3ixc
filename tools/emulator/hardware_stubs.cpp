@@ -35,7 +35,7 @@ int digitalRead(int pin) {
     // Always drain SDL events so keyup is seen inside while(btnDown()) loops.
     sdlPollEvents();
     if (pin == FBUTTON)
-        return g_sdl_btn_down ? LOW : HIGH;
+        return gBtnDown ? LOW : HIGH;
     return HIGH;
 }
 
@@ -79,8 +79,8 @@ void cwKeyer() {}
 // ---------------------------------------------------------------------------
 
 void checkCAT() {
-    // SDL_Delay(1) throttles the busy-wait produced by delay() being a no-op,
-    // keeping active_delay(N) ≈ N ms without burning 100% CPU.
+    // SDL_Delay(1) throttles the busy wait produced by delay() being a stub,
+    // keeping active_delay(N) approximately N ms without burning 100% CPU.
     SDL_Delay(1);
     sdlPollEvents();
 }

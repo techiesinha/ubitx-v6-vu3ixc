@@ -45,11 +45,11 @@ typedef uint8_t  byte;
 #define SPI_CLOCK_DIV4  4
 
 // --- millis / delay ---
-// delay() is a no-op in the emulator: active_delay() uses millis() to gate
+// delay() is a stub in the emulator: active_delay() uses millis() to gate
 // its own loop, so the millis() check IS the timing authority. Making delay()
 // sleep would cause each active_delay(N) iteration to overshoot by one Sleep
-// period (the <= boundary condition), doubling every wait.  Timing accuracy
-// is preserved; checkCAT() adds SDL_Delay(1) to throttle busy-wait loops.
+// period (the <= boundary condition), doubling every wait. Timing accuracy
+// is preserved; checkCAT() adds SDL_Delay(1) to throttle busy wait loops.
 #ifdef _WIN32
 inline unsigned long millis() { return (unsigned long)GetTickCount(); }
 #else
