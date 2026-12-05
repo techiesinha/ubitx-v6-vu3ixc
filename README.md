@@ -1,4 +1,4 @@
-﻿# uBitxV6 (Firmware)
+﻿# uBitxV6 (Firmware) and EBitx (UI Emulator)
 Arduino firmware for the uBitx v6 HF transceiver, VU3IXC fork
 
 ![Build](https://img.shields.io/github/actions/workflow/status/techiesinha/ubitx-v6-vu3ixc/build.yml?label=build)
@@ -14,6 +14,8 @@ Arduino firmware for the uBitx v6 HF transceiver, VU3IXC fork
 A maintained fork of the original uBitx v6 firmware, actively developed to make the
 radio more reliable and useful for everyday operation.
 Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+**EBitx (UI Emulator)** — test firmware UI changes on a Windows PC without flashing the radio. Renders the full 320×240 display in an SDL2 window with keyboard and touch input. See [tools/emulator/Emulator.md](tools/emulator/Emulator.md) for setup and usage.
 
 **What this fork adds:**
 - Operator callsign displayed permanently in the status bar
