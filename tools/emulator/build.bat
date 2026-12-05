@@ -2,11 +2,11 @@
 :: Build the uBitx v6 UI emulator on Windows (requires MSYS2 + MinGW64).
 :: Run once to configure; subsequent runs only recompile changed files.
 ::
-:: Controls when running:
-::   Up / Down arrows    encoder turn
-::   Page Up / Down      encoder fast-step (x10)
+:: Controls when running (also shown in the right-hand help panel):
+::   Up / Down arrows    encoder turn (+1 / -1)
+::   Page Up / Down      encoder fast-step (+10 / -10)
 ::   Space or Enter      front button (hold)
-::   Left mouse click    touch screen tap
+::   Left mouse click    touch screen tap (display area only)
 
 set MINGW=C:\msys64\mingw64\bin
 if not exist "%MINGW%\g++.exe" (

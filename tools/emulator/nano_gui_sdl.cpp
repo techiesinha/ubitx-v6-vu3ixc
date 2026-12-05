@@ -5,8 +5,11 @@
  * Firmware source files are compiled unchanged; only nano_gui.cpp is excluded
  * from the build and replaced by this file.
  *
- * Window: 640×480 (2× logical 320×240).
- * Mouse left-click  → touch event at display coordinates.
+ * Window: 960×480 (2× logical 480×240).
+ *   Left 640px  = 2× scaled 320×240 display (firmware framebuffer).
+ *   Right 320px = 2× scaled 160×240 help panel (key bindings legend).
+ *
+ * Mouse left-click  → touch event at display coordinates (left pane only).
  * Up / Down arrows  → encoder tick (±1).
  * Page Up/Down      → encoder fast-step (±10).
  * Space / Enter     → encoder pushbutton.
@@ -23,6 +26,20 @@
 #include "sdl_input.h"
 
 // ---------------------------------------------------------------------------
+// Layout constants
+// ---------------------------------------------------------------------------
+
+#define DISPLAY_W 320
+#define DISPLAY_H 240
+#define PANEL_W   160
+#define TOTAL_W   480   // DISPLAY_W + PANEL_W
+
+// Single source of truth for the emulator name and version.
+// Both the window title-bar and the in-window help panel read from here.
+#define EMULATOR_NAME    "EBitxV6"
+#define EMULATOR_VERSION "v1.0.0"
+
+// ---------------------------------------------------------------------------
 // SDL state
 // ---------------------------------------------------------------------------
 
@@ -31,7 +48,8 @@ static SDL_Renderer* g_rend = nullptr;
 static SDL_Texture*  g_tex  = nullptr;
 
 // 16-bit RGB565 framebuffer [row y][col x]
-static uint16_t g_fb[240][320];
+// Columns 0..319 = firmware display; columns 320..479 = help panel.
+static uint16_t g_fb[DISPLAY_H][TOTAL_W];
 
 // ---------------------------------------------------------------------------
 // Input state (written here, shared via sdl_input.h with hardware_stubs.cpp)
@@ -62,7 +80,7 @@ static const GFXfont* gfxFont = nullptr;
 // Present framebuffer to the SDL window.
 static void renderFrame() {
     if (!g_tex) return;
-    SDL_UpdateTexture(g_tex, nullptr, g_fb, 320 * (int)sizeof(uint16_t));
+    SDL_UpdateTexture(g_tex, nullptr, g_fb, TOTAL_W * (int)sizeof(uint16_t));
     SDL_RenderClear(g_rend);
     SDL_RenderCopy(g_rend, g_tex, nullptr, nullptr);
     SDL_RenderPresent(g_rend);
@@ -107,14 +125,15 @@ void sdlPollEvents() {
 
         case SDL_MOUSEBUTTONDOWN:
             if (ev.button.button == SDL_BUTTON_LEFT) {
-                // ev.button.x/y are in window pixels (0–639 / 0–479).
-                // Logical display is 320×240, so divide by 2. Clamp for safety
-                // (matches the same guard applied in SDL_MOUSEMOTION).
+                // Window is 2× scaled. Divide by 2 to get logical coordinates.
+                // Ignore clicks in the right panel (logical x >= DISPLAY_W).
                 int bx = ev.button.x / 2;
                 int by = ev.button.y / 2;
-                g_touch_x = (bx < 0) ? 0 : (bx > 319) ? 319 : bx;
-                g_touch_y = (by < 0) ? 0 : (by > 239) ? 239 : by;
-                g_touched = true;
+                if (bx >= 0 && bx < DISPLAY_W && by >= 0 && by < DISPLAY_H) {
+                    g_touch_x = bx;
+                    g_touch_y = by;
+                    g_touched = true;
+                }
             }
             break;
 
@@ -125,12 +144,13 @@ void sdlPollEvents() {
 
         case SDL_MOUSEMOTION:
             if (ev.motion.state & SDL_BUTTON_LMASK) {
-                // ev.motion.x/y are signed and can be negative when dragging
-                // outside the window. Clamp to display bounds before storing.
+                // Only update touch coords while drag stays within display area.
                 int mx = ev.motion.x / 2;
                 int my = ev.motion.y / 2;
-                g_touch_x = (mx < 0) ? 0 : (mx > 319) ? 319 : mx;
-                g_touch_y = (my < 0) ? 0 : (my > 239) ? 239 : my;
+                if (mx >= 0 && mx < DISPLAY_W && my >= 0 && my < DISPLAY_H) {
+                    g_touch_x = mx;
+                    g_touch_y = my;
+                }
             }
             break;
         }
@@ -146,6 +166,113 @@ void sdlPollEvents() {
 }
 
 // ---------------------------------------------------------------------------
+// Help panel — drawn once into the right 160 columns of g_fb.
+// All firmware display functions bound their writes to x < DISPLAY_W so this
+// area is never overwritten by firmware rendering.
+// ---------------------------------------------------------------------------
+
+static void panelFill(int x1, int y1, int wd, int ht, uint16_t color) {
+    for (int row = y1; row < y1 + ht && row < DISPLAY_H; row++)
+        for (int col = x1; col < x1 + wd && col < TOTAL_W; col++)
+            if (row >= 0 && col >= 0) g_fb[row][col] = color;
+}
+
+static void panelHline(int x1, int y1, int wd, uint16_t color) {
+    if (y1 < 0 || y1 >= DISPLAY_H) return;
+    for (int col = x1; col < x1 + wd && col < TOTAL_W; col++)
+        if (col >= 0) g_fb[y1][col] = color;
+}
+
+static void panelChar(int cx, int cy, unsigned char ch, uint16_t fg, uint16_t bg) {
+    if (!gfxFont || ch < gfxFont->first || ch > gfxFont->last) return;
+    uint8_t  ci     = ch - gfxFont->first;
+    GFXglyph* glyph = &gfxFont->glyph[ci];
+    uint8_t*  bmp   = gfxFont->bitmap;
+    uint16_t  bo    = glyph->bitmapOffset;
+    uint8_t   gw    = glyph->width, gh = glyph->height;
+    int8_t    xo    = glyph->xOffset, yo = glyph->yOffset;
+    uint8_t   bits  = 0, bit = 0;
+    for (uint8_t row = 0; row < gh; row++) {
+        for (uint8_t col = 0; col < gw; col++) {
+            if (!(bit++ & 7)) bits = bmp[bo++];
+            int px = cx + xo + col;
+            int py = cy + yo + row;
+            if (px >= 0 && px < TOTAL_W && py >= 0 && py < DISPLAY_H)
+                g_fb[py][px] = (bits & 0x80) ? fg : bg;
+            bits <<= 1;
+        }
+    }
+}
+
+// x1,y1 is the top-left of the text row; baseline is at y1 + TEXT_LINE_HEIGHT.
+static void panelStr(const char* text, int x1, int y1, uint16_t fg, uint16_t bg) {
+    if (!gfxFont || !text) return;
+    int cx = x1;
+    int cy = y1 + TEXT_LINE_HEIGHT;
+    while (*text) {
+        unsigned char ch = (unsigned char)*text++;
+        if (ch >= gfxFont->first && ch <= gfxFont->last) {
+            GFXglyph* g = &gfxFont->glyph[ch - gfxFont->first];
+            if (g->width > 0 && g->height > 0)
+                panelChar(cx, cy, ch, fg, bg);
+            cx += g->xAdvance;
+        }
+    }
+}
+
+static void renderPanel() {
+    const uint16_t BG   = 0x1082;  // ~RGB(16,16,16) very dark
+    const uint16_t SEP  = 0x4208;  // ~RGB(64,64,64) separator line
+    const uint16_t HDR  = DISPLAY_YELLOW;
+    const uint16_t TXT  = DISPLAY_LIGHTGREY;
+    const uint16_t TTL  = DISPLAY_CYAN;
+
+    const int PX  = DISPLAY_W;    // 320: left edge of panel
+    const int MX  = PX + 6;       // 326: text left margin
+    const int IND = MX + 6;       // 332: indented text (action descriptions)
+    const int DW  = PANEL_W - 8;  // 152: divider width
+
+    // Background + left border
+    panelFill(PX, 0, PANEL_W, DISPLAY_H, BG);
+    for (int row = 0; row < DISPLAY_H; row++)
+        g_fb[row][PX] = SEP;
+
+    int ly = 2;
+
+    panelStr(EMULATOR_NAME, MX, ly, TTL, BG);
+    ly += 16;
+    panelStr(EMULATOR_VERSION, MX + 2, ly, SEP, BG);
+    ly += 18;
+    panelHline(PX + 4, ly, DW, SEP);
+    ly += 4;
+
+    // --- TOUCH ---
+    panelStr("TOUCH", MX, ly, HDR, BG);
+    ly += 18;
+    panelStr("Left click", IND, ly, TXT, BG);
+    ly += 20;
+
+    // --- ENCODER ---
+    panelStr("ENCODER", MX, ly, HDR, BG);
+    ly += 18;
+    panelStr("Up     +1", IND, ly, TXT, BG);
+    ly += 18;
+    panelStr("Down   -1", IND, ly, TXT, BG);
+    ly += 18;
+    panelStr("PgUp  +10", IND, ly, TXT, BG);
+    ly += 18;
+    panelStr("PgDn  -10", IND, ly, TXT, BG);
+    ly += 20;
+
+    // --- BUTTON ---
+    panelStr("BUTTON", MX, ly, HDR, BG);
+    ly += 18;
+    panelStr("Space", IND, ly, TXT, BG);
+    ly += 18;
+    panelStr("Enter", IND, ly, TXT, BG);
+}
+
+// ---------------------------------------------------------------------------
 // Display init
 // ---------------------------------------------------------------------------
 
@@ -156,9 +283,9 @@ void displayInit() {
     }
 
     g_win = SDL_CreateWindow(
-        "uBitx v6 Emulator",
+        EMULATOR_NAME "  " EMULATOR_VERSION,
         SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-        640, 480, 0);
+        TOTAL_W * 2, DISPLAY_H * 2, 0);
     if (!g_win) { fprintf(stderr, "SDL_CreateWindow: %s\n", SDL_GetError()); exit(1); }
 
     g_rend = SDL_CreateRenderer(g_win, -1,
@@ -170,11 +297,12 @@ void displayInit() {
     g_tex = SDL_CreateTexture(g_rend,
         SDL_PIXELFORMAT_RGB565,
         SDL_TEXTUREACCESS_STREAMING,
-        320, 240);
+        TOTAL_W, DISPLAY_H);
     if (!g_tex) { fprintf(stderr, "SDL_CreateTexture: %s\n", SDL_GetError()); exit(1); }
 
     memset(g_fb, 0, sizeof(g_fb));
     gfxFont = &ubitx_font;
+    renderPanel();
 }
 
 // ---------------------------------------------------------------------------
