@@ -1,0 +1,8 @@
+{
+  "firmware_sources": [
+    "ubitx_ui.cpp",
+    "callsign.cpp",
+    "setup.cpp",
+    "ubitx-v6-vu3ixc.ino"
+  ]
+}

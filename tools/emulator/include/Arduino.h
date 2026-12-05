@@ -45,21 +45,23 @@ typedef uint8_t  byte;
 #define SPI_CLOCK_DIV4  4
 
 // --- millis / delay ---
+// delay() is a stub in the emulator: active_delay() uses millis() to gate
+// its own loop, so the millis() check IS the timing authority. Making delay()
+// sleep would cause each active_delay(N) iteration to overshoot by one Sleep
+// period (the <= boundary condition), doubling every wait. Timing accuracy
+// is preserved; checkCAT() adds SDL_Delay(1) to throttle busy wait loops.
 #ifdef _WIN32
 inline unsigned long millis() { return (unsigned long)GetTickCount(); }
-// cppcheck-suppress blockingDelay
-inline void delay(unsigned long ms) { Sleep((DWORD)ms); }
 #else
 #  include <time.h>
-#  include <unistd.h>
 inline unsigned long millis() {
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);
     return (unsigned long)(ts.tv_sec * 1000UL + ts.tv_nsec / 1000000UL);
 }
-// cppcheck-suppress blockingDelay
-inline void delay(unsigned long ms) { usleep((useconds_t)(ms * 1000)); }
 #endif
+// cppcheck-suppress blockingDelay
+inline void delay(unsigned long) {}
 
 // --- Arduino I/O ---
 inline void pinMode(int, int) {}
@@ -72,8 +74,9 @@ inline int  analogRead(int)   { return 0; }
 inline void tone(int, int) {}
 inline void noTone(int) {}
 
-// --- ultoa: MinGW (Windows) already provides it in stdlib.h ---
-// Only define for non-Windows POSIX (Linux/macOS) where avr-libc's version is absent.
+// --- ultoa: MinGW declares it deprecated but provides no linkable symbol.
+// hardware_stubs.cpp defines it for Windows. Here we provide it for POSIX
+// (Linux/macOS) where avr-libc's version is also absent.
 #ifndef _WIN32
 static inline char* ultoa(unsigned long val, char* buf, int base) {
     if (base == 16) sprintf(buf, "%lx", val);
