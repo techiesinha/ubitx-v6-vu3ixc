@@ -1,4 +1,5 @@
 {
+  "firmware_root": "../../",
   "firmware_sources": [
     "ubitx_ui.cpp",
     "callsign.cpp",

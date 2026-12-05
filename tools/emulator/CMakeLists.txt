@@ -7,9 +7,33 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 find_package(SDL2 REQUIRED)
 
 # ---------------------------------------------------------------------------
-# Firmware root (two levels up from this CMakeLists.txt)
+# Firmware root — read from sources.json; falls back to "../../" if the key
+# is absent.  Resolved relative to this CMakeLists.txt so a custom path may
+# be absolute or relative.  A clear FATAL_ERROR is raised if the directory
+# does not exist.
 # ---------------------------------------------------------------------------
-set(FW "${CMAKE_SOURCE_DIR}/../..")
+set(_cfg "${CMAKE_SOURCE_DIR}/sources.json")
+if(NOT EXISTS "${_cfg}")
+    message(FATAL_ERROR "Source config not found: ${_cfg}")
+endif()
+file(READ "${_cfg}" _json)
+
+string(JSON _fwRootRaw ERROR_VARIABLE _fwRootErr GET "${_json}" firmware_root)
+if(_fwRootErr OR NOT _fwRootRaw)
+    set(_fwRootRaw "../../")
+endif()
+
+if(IS_ABSOLUTE "${_fwRootRaw}")
+    set(FW "${_fwRootRaw}")
+else()
+    get_filename_component(FW "${CMAKE_SOURCE_DIR}/${_fwRootRaw}" ABSOLUTE)
+endif()
+
+if(NOT EXISTS "${FW}")
+    message(FATAL_ERROR
+        "Firmware root not found: ${FW}\n"
+        "Edit 'firmware_root' in tools/emulator/sources.json to point at your firmware directory.")
+endif()
 
 # ---------------------------------------------------------------------------
 # Emulator-local sources — files that live in tools/emulator/.
@@ -22,16 +46,10 @@ set(EMU_SRCS
 )
 
 # ---------------------------------------------------------------------------
-# Firmware sources and headers — read from sources.json.
+# Firmware sources — read from sources.json.
 # To add a new firmware UI file: append its name to "firmware_sources" in
 # sources.json.  No changes to this CMakeLists.txt are needed.
 # ---------------------------------------------------------------------------
-set(_cfg "${CMAKE_SOURCE_DIR}/sources.json")
-if(NOT EXISTS "${_cfg}")
-    message(FATAL_ERROR "Source config not found: ${_cfg}")
-endif()
-file(READ "${_cfg}" _json)
-
 string(JSON _n LENGTH "${_json}" firmware_sources)
 set(FW_SRCS "")
 if(_n GREATER 0)
