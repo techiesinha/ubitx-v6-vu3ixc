@@ -3,3 +3,7 @@ secrets.h
 
 # Local bug screenshots — not part of the firmware repo
 bug-screens/
+
+# Claude Code local files — never commit
+.claude/
+CLAUDE.md

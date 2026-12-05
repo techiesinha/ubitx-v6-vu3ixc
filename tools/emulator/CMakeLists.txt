@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.16)
+cmake_minimum_required(VERSION 3.19)  # 3.19+ required for string(JSON ...) parsing
 project(ubitx_emulator CXX)
 
 set(CMAKE_CXX_STANDARD 14)
@@ -11,36 +11,78 @@ find_package(SDL2 REQUIRED)
 # ---------------------------------------------------------------------------
 set(FW "${CMAKE_SOURCE_DIR}/../..")
 
-# The .ino file is plain C++ — tell CMake to compile it as such.
-# LANGUAGE CXX selects the right compiler; COMPILE_FLAGS adds -x c++ so
-# MinGW's g++ doesn't mistake the unknown extension for a linker input.
-set_source_files_properties("${FW}/ubitx-v6-vu3ixc.ino" PROPERTIES
-    LANGUAGE CXX
-    COMPILE_FLAGS "-x c++"
-)
-
 # ---------------------------------------------------------------------------
-# Executable
-#
-# Two source file formats are used:
-#   bare name         e.g. main.cpp          — file lives in tools/emulator/
-#   "${FW}/name.cpp"  e.g. "${FW}/ubitx_ui.cpp" — file lives in the firmware
-#                                               root (two levels up from here)
-#
-# To add a new emulator-side file:   add its bare filename below.
-# To add a new firmware UI file:     add "${FW}/your_new_file.cpp" below.
-#
-# If the new file has a .ino extension, also add a set_source_files_properties
-# block (see the one above for ubitx-v6-vu3ixc.ino) so MinGW treats it as C++.
+# Emulator-local sources — files that live in tools/emulator/.
+# These are infrastructure files that never change when adding firmware UI.
 # ---------------------------------------------------------------------------
-add_executable(ubitx_emulator
+set(EMU_SRCS
     main.cpp
     nano_gui_sdl.cpp
     hardware_stubs.cpp
-    "${FW}/ubitx_ui.cpp"
-    "${FW}/callsign.cpp"
-    "${FW}/ubitx-v6-vu3ixc.ino"
 )
+
+# ---------------------------------------------------------------------------
+# Firmware sources and headers — read from sources.json.
+# To add a new firmware UI file: append its name to "firmware_sources" in
+# sources.json.  No changes to this CMakeLists.txt are needed.
+# ---------------------------------------------------------------------------
+set(_cfg "${CMAKE_SOURCE_DIR}/sources.json")
+if(NOT EXISTS "${_cfg}")
+    message(FATAL_ERROR "Source config not found: ${_cfg}")
+endif()
+file(READ "${_cfg}" _json)
+
+string(JSON _n LENGTH "${_json}" firmware_sources)
+set(FW_SRCS "")
+if(_n GREATER 0)
+    math(EXPR _last "${_n} - 1")
+    foreach(_i RANGE 0 ${_last})
+        string(JSON _f GET "${_json}" firmware_sources ${_i})
+        list(APPEND FW_SRCS "${FW}/${_f}")
+    endforeach()
+endif()
+
+# ---------------------------------------------------------------------------
+# Existence checks — catch missing files at configure time with a clear
+# FATAL_ERROR instead of a cryptic compiler error at build time.
+# Headers are not checked here: they are found via include paths, and the
+# compiler already reports a clear error if one is missing.
+# ---------------------------------------------------------------------------
+foreach(_f ${EMU_SRCS})
+    if(NOT EXISTS "${CMAKE_SOURCE_DIR}/${_f}")
+        message(FATAL_ERROR "Emulator source not found: ${CMAKE_SOURCE_DIR}/${_f}")
+    endif()
+endforeach()
+
+foreach(_f ${FW_SRCS})
+    if(NOT EXISTS "${_f}")
+        message(FATAL_ERROR
+            "Firmware source not found: ${_f}\n"
+            "Make sure the emulator is built from inside the ubitx-v6-vu3ixc repo.")
+    endif()
+endforeach()
+
+if(NOT EXISTS "${CMAKE_SOURCE_DIR}/include/avr/pgmspace.h")
+    message(FATAL_ERROR
+        "Required shim not found: ${CMAKE_SOURCE_DIR}/include/avr/pgmspace.h")
+endif()
+
+# Any .ino file in FW_SRCS is plain C++ — tell CMake to compile it as such
+# so MinGW's g++ doesn't mistake the unknown extension for a linker input.
+foreach(_src ${FW_SRCS})
+    get_filename_component(_ext "${_src}" EXT)
+    if(_ext STREQUAL ".ino")
+        set_source_files_properties("${_src}" PROPERTIES
+            LANGUAGE CXX
+            COMPILE_FLAGS "-x c++"
+        )
+    endif()
+endforeach()
+
+# ---------------------------------------------------------------------------
+# Executable — built entirely from the two lists above.
+# ---------------------------------------------------------------------------
+add_executable(ubitx_emulator ${EMU_SRCS} ${FW_SRCS})
 
 # ---------------------------------------------------------------------------
 # Include paths

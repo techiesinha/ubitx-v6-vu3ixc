@@ -1,4 +1,4 @@
-# uBitxV6 (Firmware)
+﻿# uBitxV6 (Firmware)
 Arduino firmware for the uBitx v6 HF transceiver, VU3IXC fork
 
 ![Build](https://img.shields.io/github/actions/workflow/status/techiesinha/ubitx-v6-vu3ixc/build.yml?label=build)
@@ -14,8 +14,6 @@ Arduino firmware for the uBitx v6 HF transceiver, VU3IXC fork
 A maintained fork of the original uBitx v6 firmware, actively developed to make the
 radio more reliable and useful for everyday operation.
 Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
-
-To test UI changes on a PC without hardware, we built a [UI Emulator](tools/emulator/Emulator.md).
 
 **What this fork adds:**
 - Operator callsign displayed permanently in the status bar
@@ -132,49 +130,16 @@ This is released under GPL v3 license.
 ---
 
 <details>
-<summary>Features</summary>
+<summary>New Features</summary>
 
 <small>
 
 | # | PR | Version | Feature | Description |
 |---|-----|---------|---------|-------------|
 | 1 | [PR #7](https://github.com/techiesinha/ubitx-v6-vu3ixc/pull/7) | [v6.2](https://github.com/techiesinha/ubitx-v6-vu3ixc/releases/tag/v6.2) | **Operator callsign entry and persistent status bar display** | Adds a 6-character operator callsign entered via a new "Callsign..." item in the Setup menu, stored in EEPROM (addresses 360–365), and displayed right-aligned in the bottom status bar. The encoder cycles through space, A–Z and 0–9 for each character; a short press advances to the next position (saving on the last); a long press (≥ 500 ms) cancels without saving. If no callsign is set (all spaces), the firmware version is shown instead. The callsign is redrawn as part of the existing status bar refresh; no additional screen updates introduced. Also resolves the pre-existing issue where the firmware version text was permanently erased by any `drawStatusbar()` call. |
+| 2 | [PR #77](https://github.com/techiesinha/ubitx-v6-vu3ixc/pull/77) | — | **UI Emulator (EBitx)** | Compiles the firmware's UI code on a Windows PC and renders the 320×240 display in an SDL2 window alongside a keyboard-controls help panel. No hardware required — test UI changes immediately without flashing the radio. See [Emulator.md](tools/emulator/Emulator.md) for full documentation. |
 
 </small>
 
 </details>
 
----
-
-<details>
-<summary>UI Emulator</summary>
-
-<small>
-
-Compiles the firmware's UI code on a Windows PC and renders the 320×240 display in an SDL2 window. No hardware required — see UI changes immediately without flashing the radio. Full documentation: [UI Emulator](tools/emulator/Emulator.md).
-
-**Platform:** Windows only (MSYS2 MinGW64 + SDL2). One-time tool install, then double-click `tools\emulator\build.bat` to build and launch.
-
-**What it covers:**
-
-```
-- Everything drawn on the 320×240 display — VFO frequency, mode buttons, status bar, menus, dialogs, callsign
-- Touch input — button taps, frequency entry keypad
-- Encoder turns and button presses
-- EEPROM-backed settings — frequencies, callsign, any value read/written via EEPROM.get / EEPROM.put
-- Menu navigation and all UI state machines in ubitx_ui.cpp
-```
-
-**What it does not cover:**
-
-```
-- RF — Si5351 calls are silent stubs; frequencies shown are correct but nothing is transmitted
-- CW keying and morse tone — keyer.cpp and morse.cpp are no-ops
-- CAT/serial control — checkCAT() is a no-op; no serial port is opened
-- Setup menu (doSetup2()) — stubbed as a no-op; calibration must be done on hardware
-- Any behavior that depends on real hardware timing (AGC, PTT, Band switching)
-```
-
-</small>
-
-</details>

@@ -2,11 +2,13 @@
  * hardware_stubs.cpp — No-op implementations for hardware-only code.
  *
  * This file replaces: encoder.cpp, ubitx_si5351.cpp, keyer.cpp,
- *                     setup.cpp, ubitx_cat.cpp, morse.cpp.
+ *                     ubitx_cat.cpp, morse.cpp.
+ * setup.cpp is compiled directly (not stubbed).
  *
  * Also defines the global singleton objects for EEPROM, Serial, Wire, SPI.
  */
 
+#include <SDL2/SDL.h>
 #include "Arduino.h"
 #include "EEPROM.h"
 #include "Wire.h"
@@ -42,11 +44,13 @@ int digitalRead(int pin) {
 // symbol. Define it here so ubitx_ui.cpp can link.
 // ---------------------------------------------------------------------------
 
+#ifdef _WIN32
 extern "C" char* ultoa(unsigned long val, char* buf, int radix) {
     if (radix == 16) sprintf(buf, "%lx", val);
     else             sprintf(buf, "%lu", val);
     return buf;
 }
+#endif
 
 // ---------------------------------------------------------------------------
 // Encoder setup (encoder.cpp not compiled, so we provide it here)
@@ -75,18 +79,13 @@ void cwKeyer() {}
 // ---------------------------------------------------------------------------
 
 void checkCAT() {
-    // Keep SDL alive during active_delay() — each tick calls checkCAT(),
-    // so the window renders and keyup events are seen even inside delay loops.
+    // SDL_Delay(1) throttles the busy-wait produced by delay() being a no-op,
+    // keeping active_delay(N) ≈ N ms without burning 100% CPU.
+    SDL_Delay(1);
     sdlPollEvents();
 }
 
-// ---------------------------------------------------------------------------
-// Setup menus (setup.cpp)
-// ---------------------------------------------------------------------------
-
-void doSetup2()  {}
-void setupBFO()  {}
-void setupFreq() {}
+// setup.cpp is compiled directly — no stubs needed.
 
 // ---------------------------------------------------------------------------
 // Morse output (morse.cpp)

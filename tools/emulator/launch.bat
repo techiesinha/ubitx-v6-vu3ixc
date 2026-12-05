@@ -3,9 +3,10 @@
 :: Run once to configure; subsequent runs only recompile changed files.
 ::
 :: Controls when running (also shown in the right-hand help panel):
-::   Up / Down arrows    encoder turn (+1 / -1)
-::   Page Up / Down      encoder fast-step (+10 / -10)
-::   Space or Enter      front button (hold)
+::   Up / Down arrows    encoder fine step   (+1 / -1)
+::   Right / Left arrows encoder coarse step (+10 / -10)
+::   Enter (tap)         encoder button click
+::   Enter (hold ~3s)    encoder button long press
 ::   Left mouse click    touch screen tap (display area only)
 
 set MINGW=C:\msys64\mingw64\bin
