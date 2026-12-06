@@ -30,6 +30,23 @@ jobs:
           fetch-depth: 0
           token: ${{ secrets.UBITXV6_VERSION_BUMP_TOKEN }}
 
+      - name: check-no-unreleased-firmware
+        run: |
+          LATEST_FW_TAG=$(git tag --sort=-v:refname | grep -E '^v[0-9]' | head -1)
+          if [ -z "$LATEST_FW_TAG" ]; then
+            echo "No firmware tag found — skipping firmware baseline check."
+          else
+            echo "Latest firmware tag: $LATEST_FW_TAG"
+            DIFF=$(git diff "$LATEST_FW_TAG" HEAD -- '*.h' '*.cpp' '*.ino' \
+              ':(exclude)tools/*')
+            if [ -n "$DIFF" ]; then
+              echo "ERROR: Unreleased firmware changes exist since $LATEST_FW_TAG."
+              echo "Run firmware-create-new-version first, then bump eBitx."
+              exit 1
+            fi
+            echo "Firmware is clean at $LATEST_FW_TAG — proceeding with eBitx bump."
+          fi
+
       - name: bump-version
         id: bump
         run: |
