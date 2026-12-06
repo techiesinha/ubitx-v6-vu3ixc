@@ -3,15 +3,21 @@ changelog:
     - title: New Features
       labels:
         - feature
+      exclude-labels:
+        - ebitx
     - title: Bug Fixes
       labels:
         - bug
+      exclude-labels:
+        - ebitx
     - title: eBitx
       labels:
         - ebitx
     - title: Maintenance
       labels:
         - chore
+      exclude-labels:
+        - ebitx
     - title: Other Changes
       labels:
         - "*"
