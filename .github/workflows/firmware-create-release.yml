@@ -74,7 +74,7 @@ jobs:
         if: steps.check_release.outputs.exists != 'true'
         run: |
           gh release create "${{ steps.version.outputs.version }}" \
-            --title "${{ steps.version.outputs.version }}" \
+            --title "firmware ${{ steps.version.outputs.version }}" \
             --generate-notes \
             --verify-tag
         env:
