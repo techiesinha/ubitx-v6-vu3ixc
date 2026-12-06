@@ -39,7 +39,7 @@
 // Single source of truth for the eBitx name and version.
 // Both the window title-bar and the in-window help panel read from here.
 #define EBITX_NAME    "eBitx"
-#define EBITX_VERSION "v1.0.0"
+#define EBITX_VERSION "v1.0.1"
 
 // ---------------------------------------------------------------------------
 // SDL state
