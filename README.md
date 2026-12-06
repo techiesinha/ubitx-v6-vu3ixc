@@ -23,6 +23,8 @@ Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 - Leaner firmware for more stable radio operation
 - Every change documented with cause, fix, and PR reference
 
+<img width="721" height="375" alt="image" src="https://github.com/user-attachments/assets/89e9dee8-97d4-4b0a-b62a-faa2b76e953d" />
+
 ---
 
 <details>
