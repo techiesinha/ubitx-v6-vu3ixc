@@ -1,5 +1,5 @@
 /**
- * main.cpp — Emulator entry point.
+ * main.cpp — eBitx entry point.
  *
  * Calls the firmware's setup() once then drives loop() continuously.
  * Both are defined in ubitx-v6-vu3ixc.ino (compiled as C++ by CMake).

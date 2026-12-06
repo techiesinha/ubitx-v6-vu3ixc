@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.19)  # 3.19+ required for string(JSON ...) parsing
-project(ubitx_emulator CXX)
+project(ebitx CXX)
 
 set(CMAKE_CXX_STANDARD 14)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -32,11 +32,11 @@ endif()
 if(NOT EXISTS "${FW}")
     message(FATAL_ERROR
         "Firmware root not found: ${FW}\n"
-        "Edit 'firmware_root' in tools/emulator/sources.json to point at your firmware directory.")
+        "Edit 'firmware_root' in tools/ebitx/sources.json to point at your firmware directory.")
 endif()
 
 # ---------------------------------------------------------------------------
-# Emulator-local sources — files that live in tools/emulator/.
+# eBitx-local sources — files that live in tools/ebitx/.
 # These are infrastructure files that never change when adding firmware UI.
 # ---------------------------------------------------------------------------
 set(EMU_SRCS
@@ -68,7 +68,7 @@ endif()
 # ---------------------------------------------------------------------------
 foreach(_f ${EMU_SRCS})
     if(NOT EXISTS "${CMAKE_SOURCE_DIR}/${_f}")
-        message(FATAL_ERROR "Emulator source not found: ${CMAKE_SOURCE_DIR}/${_f}")
+        message(FATAL_ERROR "eBitx source not found: ${CMAKE_SOURCE_DIR}/${_f}")
     endif()
 endforeach()
 
@@ -76,7 +76,7 @@ foreach(_f ${FW_SRCS})
     if(NOT EXISTS "${_f}")
         message(FATAL_ERROR
             "Firmware source not found: ${_f}\n"
-            "Make sure the emulator is built from inside the ubitx-v6-vu3ixc repo.")
+            "Make sure eBitx is built from inside the ubitx-v6-vu3ixc repo.")
     endif()
 endforeach()
 
@@ -100,12 +100,12 @@ endforeach()
 # ---------------------------------------------------------------------------
 # Executable — built entirely from the two lists above.
 # ---------------------------------------------------------------------------
-add_executable(ubitx_emulator ${EMU_SRCS} ${FW_SRCS})
+add_executable(ebitx ${EMU_SRCS} ${FW_SRCS})
 
 # ---------------------------------------------------------------------------
 # Include paths
 # ---------------------------------------------------------------------------
-target_include_directories(ubitx_emulator PRIVATE
+target_include_directories(ebitx PRIVATE
     "${CMAKE_SOURCE_DIR}/include"   # shim Arduino.h, EEPROM.h, etc.
     "${CMAKE_SOURCE_DIR}"           # sdl_input.h
     "${FW}"                         # ubitx.h, nano_gui.h, locale_en.h, ...
@@ -118,24 +118,24 @@ target_include_directories(ubitx_emulator PRIVATE
 # SDL2_LIBRARIES includes SDL2main which expects main() to be renamed SDL_main().
 # We supply our own entry point, so link only the core SDL2 library.
 if(TARGET SDL2::SDL2)
-    target_link_libraries(ubitx_emulator PRIVATE SDL2::SDL2)
+    target_link_libraries(ebitx PRIVATE SDL2::SDL2)
 else()
     # MinGW: mingw32 must precede SDL2 for correct entry-point resolution.
-    target_link_libraries(ubitx_emulator PRIVATE mingw32 SDL2)
+    target_link_libraries(ebitx PRIVATE mingw32 SDL2)
 endif()
 
 # ---------------------------------------------------------------------------
 # Compiler flags
 # ---------------------------------------------------------------------------
 if(MSVC)
-    target_compile_definitions(ubitx_emulator PRIVATE _CRT_SECURE_NO_WARNINGS)
+    target_compile_definitions(ebitx PRIVATE _CRT_SECURE_NO_WARNINGS)
 else()
     # Force-include pgmspace shim so PROGMEM is defined before any firmware header.
-    target_compile_options(ubitx_emulator PRIVATE
+    target_compile_options(ebitx PRIVATE
         -include "${CMAKE_SOURCE_DIR}/include/avr/pgmspace.h"
     )
     # Suppress warnings from firmware headers (const-cast in PROGMEM font arrays, etc.)
-    target_compile_options(ubitx_emulator PRIVATE
+    target_compile_options(ebitx PRIVATE
         -Wno-write-strings
         -Wno-cast-qual
         -Wno-narrowing
@@ -147,7 +147,7 @@ endif()
 if(WIN32 AND NOT MSVC)
     # GUI subsystem: suppresses the black console window behind the SDL window.
     # mingw32 (already linked) bridges WinMain → main() so our entry point works.
-    target_link_options(ubitx_emulator PRIVATE -mwindows)
+    target_link_options(ebitx PRIVATE -mwindows)
 endif()
 
 if(WIN32)
@@ -157,10 +157,10 @@ if(WIN32)
     get_filename_component(_sdl2_prefix     "${_sdl2_inc_parent}"  PATH)
     foreach(_dll SDL2.dll SDL3.dll)
         if(EXISTS "${_sdl2_prefix}/bin/${_dll}")
-            add_custom_command(TARGET ubitx_emulator POST_BUILD
+            add_custom_command(TARGET ebitx POST_BUILD
                 COMMAND ${CMAKE_COMMAND} -E copy_if_different
                     "${_sdl2_prefix}/bin/${_dll}"
-                    $<TARGET_FILE_DIR:ubitx_emulator>
+                    $<TARGET_FILE_DIR:ebitx>
             )
         endif()
     endforeach()

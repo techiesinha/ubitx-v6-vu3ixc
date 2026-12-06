@@ -36,10 +36,10 @@
 #define PANEL_W   160
 #define TOTAL_W   480   // DISPLAY_W + PANEL_W
 
-// Single source of truth for the emulator name and version.
+// Single source of truth for the eBitx name and version.
 // Both the window title-bar and the in-window help panel read from here.
-#define EMULATOR_NAME    "EBitx"
-#define EMULATOR_VERSION "v1.0.0"
+#define EBITX_NAME    "eBitx"
+#define EBITX_VERSION "v1.0.0"
 
 // ---------------------------------------------------------------------------
 // SDL state
@@ -362,8 +362,8 @@ static void renderPanel() {
         gFb[row][panelX] = sepColor;
 
     int lineY = 3;
-    panelStr5x7(EMULATOR_NAME,    marginX, lineY, titleColor, bgColor); lineY += PFONT_LEADING + 1;
-    panelStr5x7(EMULATOR_VERSION, marginX, lineY, sepColor,   bgColor); lineY += PFONT_LEADING + 2;
+    panelStr5x7(EBITX_NAME,    marginX, lineY, titleColor, bgColor); lineY += PFONT_LEADING + 1;
+    panelStr5x7(EBITX_VERSION, marginX, lineY, sepColor,   bgColor); lineY += PFONT_LEADING + 2;
     panelHline(marginX, lineY, dividerW, sepColor);                      lineY += 4;
 
     panelStr5x7("TOUCH",      marginX, lineY, headerColor, bgColor); lineY += PFONT_LEADING + 1;
@@ -564,7 +564,7 @@ void scaleTouch(struct Point*) {
 }
 
 void setupTouch() {
-    // No hardware calibration needed in the emulator.
+    // No hardware calibration needed in eBitx.
 }
 
 // ---------------------------------------------------------------------------

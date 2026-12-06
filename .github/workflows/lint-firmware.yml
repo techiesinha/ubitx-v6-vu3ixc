@@ -51,14 +51,14 @@ jobs:
             -DPROGMEM= -DEEMEM= \
             ./*.cpp ./*.h ./*.ino
 
-      - name: run-cppcheck-emulator
+      - name: run-cppcheck-ebitx
         if: steps.changes.outputs.run == 'true'
         timeout-minutes: 3
         run: |
-          # Checks the PC-side emulator code under tools/emulator/.
+          # Checks the eBitx code under tools/ebitx/.
           # SDL2 headers are not installed on CI; --suppress=missingInclude silences
           # those. The shim headers (Arduino.h, EEPROM.h, etc.) are resolved via
-          # -I tools/emulator/include. Firmware headers are resolved via -I .
+          # -I tools/ebitx/include. Firmware headers are resolved via -I .
           # _WIN32 is not defined on the CI runner so only POSIX paths are analysed,
           # which is sufficient to catch logic errors in platform-independent code.
           cppcheck --error-exitcode=1 --enable=warning,performance \
@@ -68,10 +68,10 @@ jobs:
             --suppress=unusedFunction \
             --max-configs=1 \
             -DPROGMEM= -DEEMEM= \
-            -I tools/emulator/include \
-            -I tools/emulator \
+            -I tools/ebitx/include \
+            -I tools/ebitx \
             -I . \
-            tools/emulator/*.cpp \
-            tools/emulator/*.h \
-            tools/emulator/include/*.h \
-            tools/emulator/include/avr/*.h
+            tools/ebitx/*.cpp \
+            tools/ebitx/*.h \
+            tools/ebitx/include/*.h \
+            tools/ebitx/include/avr/*.h

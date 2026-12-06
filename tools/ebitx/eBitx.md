@@ -1,14 +1,14 @@
-# UI Emulator
+# eBitx
 
 Compiles the firmware's UI code on a Windows PC and renders the 320×240 display in an SDL2 window. No hardware required. Use it to see your UI changes immediately without flashing the radio.
 
-**Platform: Windows only.** The build toolchain (MSYS2 + MinGW64) and the `launch.bat` script are Windows specific. The emulator code itself is portable C++/SDL2, but no build script or setup instructions are provided for Linux or macOS.
+**Platform: Windows only.** The build toolchain (MSYS2 + MinGW64) and the `launch.bat` script are Windows specific. The eBitx code itself is portable C++/SDL2, but no build script or setup instructions are provided for Linux or macOS.
 
 <details>
 <summary>How it works</summary>
 
 ```
-The emulator compiles the real firmware files (ubitx_ui.cpp, callsign.cpp,
+eBitx compiles the real firmware files (ubitx_ui.cpp, callsign.cpp,
 ubitx-v6-vu3ixc.ino) unchanged on your PC. Only the hardware layer is replaced:
 
 Replaced                                      With
@@ -29,7 +29,7 @@ plus a 160x240 help panel on the right showing keyboard controls.
 <summary>Architecture: abstraction layers</summary>
 
 ```
-The emulator is built on three explicit contracts.
+eBitx is built on three explicit contracts.
 Each layer only knows about the one immediately below it.
 
 main.cpp
@@ -45,7 +45,7 @@ nano_gui_sdl.cpp
      implements those functions using SDL2 instead of SPI hardware
 
 
-main.cpp is the emulator's only entry point.
+main.cpp is eBitx's only entry point.
 It declares two symbols and calls them:
 
     extern void setup();
@@ -56,34 +56,34 @@ It declares two symbols and calls them:
         while (true) { loop(); }
     }
 
-That is the entire contract between the emulator and the firmware.
+That is the entire contract between eBitx and the firmware.
 What runs inside setup() and loop() is completely opaque to main.cpp.
 
 
 nano_gui.h is the display seam.
 The firmware UI code calls the functions declared there. On hardware,
 nano_gui.cpp implements them by sending SPI commands to the ILI9341 chip.
-In the emulator, nano_gui_sdl.cpp implements them by writing pixels into
+In eBitx, nano_gui_sdl.cpp implements them by writing pixels into
 an SDL2 window. The UI code has no idea which implementation it got.
 
 
 What this means for future changes:
 
-- Replace the entire UI engine inside the .ino with something else — the
-  emulator picks it up with zero changes, because main.cpp still just calls
+- Replace the entire UI engine inside the .ino with something else — eBitx
+  picks it up with zero changes, because main.cpp still just calls
   setup() and loop().
 
-- Change which files ubitx-v6-vu3ixc.ino delegates to — no emulator change
+- Change which files ubitx-v6-vu3ixc.ino delegates to — no eBitx change
   needed as long as those files draw through nano_gui.h.
 
 - Add a new drawing primitive to nano_gui.h — nano_gui_sdl.cpp must
   implement it or the build breaks.
 
 - Change the signature of an existing drawing primitive in nano_gui.h —
-  both nano_gui.cpp (hardware) and nano_gui_sdl.cpp (emulator) must be
+  both nano_gui.cpp (hardware) and nano_gui_sdl.cpp (eBitx) must be
   updated.
 
-The emulator is not isolated from the UI code — it compiles and links the
+eBitx is not isolated from the UI code — it compiles and links the
 UI code directly. The abstraction is that neither side knows the other's
 internals. main.cpp does not know what UI is running. The UI code does not
 know whether it is running on hardware or in SDL.
@@ -108,7 +108,7 @@ already on disk.
 
 Note on SDL2 and SDL3:
 MSYS2's SDL2 package is actually sdl2-compat — an SDL2 compatible API layer
-built on top of SDL3. This means the emulator needs both SDL2.dll and
+built on top of SDL3. This means eBitx needs both SDL2.dll and
 SDL3.dll at runtime. CMake's post build step copies both from your local
 MSYS2 installation (C:\msys64\mingw64\bin\) — no internet required, no
 download happens at build time.
@@ -120,15 +120,15 @@ download happens at build time.
 <summary>Build and run</summary>
 
 ```
-Double-click tools/emulator/launch.bat or run it from any terminal:
+Double-click tools/ebitx/launch.bat or run it from any terminal:
 
-    tools\emulator\launch.bat
+    tools\ebitx\launch.bat
 
 The script:
 1. Configures the build with CMake (always runs; fast when nothing changed)
 2. Compiles only the files that changed since the last build
 3. Copies the required SDL DLLs next to the exe
-4. Launches the emulator
+4. Launches eBitx
 
 The first build takes about 10 to 15 seconds.
 Subsequent builds after a single file change take 2 to 3 seconds.
@@ -158,22 +158,22 @@ The right hand help panel inside the window shows the same reference at a glance
 
 ```
 There is no hot deployment. Every change requires a rebuild and relaunch —
-the emulator is a compiled native executable, not a script. When you edit
+eBitx is a compiled native executable, not a script. When you edit
 ubitx_ui.cpp, the binary is stale until recompiled.
 
 The cycle is:
 
 1. Edit the firmware UI file — ubitx_ui.cpp, callsign.cpp, or the .ino
-2. Close the emulator window if it is already running
+2. Close the eBitx window if it is already running
 3. Run launch.bat — only changed files recompile (2 to 3 seconds for a single file)
-4. The emulator launches automatically
+4. eBitx launches automatically
 5. Test the change with keyboard and mouse
 6. Repeat from step 1
 
 Steps 3 and 4 are one action — launch.bat compiles and launches in sequence.
 In practice the loop is: edit → close window → double-click launch.bat.
 
-IMPORTANT: Always close the emulator before rebuilding. The linker overwrites
+IMPORTANT: Always close eBitx before rebuilding. The linker overwrites
 the exe — if it is still running, Windows locks the file and the build fails
 with "permission denied".
 
@@ -183,7 +183,7 @@ No flashing, no serial port, no radio needed.
 </details>
 
 <details>
-<summary>Scope: what the emulator can and cannot test</summary>
+<summary>Scope: what eBitx can and cannot test</summary>
 
 ```
 What it covers:
@@ -204,31 +204,31 @@ What it does not cover:
 - CW keying and morse tone — keyer.cpp and morse.cpp are stubs
 - CAT/serial control — checkCAT() is a stub; no serial port is opened
 - Frequency calibration and BFO setup — these write to Si5351 which is a
-  stub in the emulator; must be done on hardware
+  stub in eBitx; must be done on hardware
 - Any behavior that depends on real hardware timing (AGC, PTT, band switching)
 
 
-The emulator is a UI correctness tool, not a full radio simulator. If a
+eBitx is a UI correctness tool, not a full radio simulator. If a
 change is purely about what appears on screen and how the user interacts
-with it, the emulator is sufficient. If it touches RF, timing, or hardware
+with it, eBitx is sufficient. If it touches RF, timing, or hardware
 registers, test on the radio.
 ```
 
 </details>
 
 <details>
-<summary>Adding a new firmware file to the emulator</summary>
+<summary>Adding a new firmware file to eBitx</summary>
 
 ```
 When you add a new .cpp file to the firmware and it contains UI code
 (draws to the display, reads the encoder, reads EEPROM), register it in
-the emulator build.
+the eBitx build.
 
-A file belongs in the emulator build if:
+A file belongs in the eBitx build if:
 - It calls display functions (displayText, displayFillrect, displayRect, etc.)
 - It does NOT directly access hardware registers (TCCR, OCR, PORTB, etc.)
 - It does NOT include driver headers like ubitx_si5351.h, keyer.h, or
-  morse.h that have no emulator stub
+  morse.h that have no eBitx stub
 
 If a file calls both UI functions and hardware registers, it cannot be
 included as-is. Split the hardware part into a separate file and include
@@ -237,7 +237,7 @@ only the UI part.
 
 How to add it:
 
-Open tools/emulator/sources.json and append the filename to the
+Open tools/ebitx/sources.json and append the filename to the
 firmware_sources array:
 
     {
@@ -258,7 +258,7 @@ as C++. No changes to CMakeLists.txt are needed.
 Then run launch.bat. CMake will pick up the change automatically.
 
 If the new file pulls in a header that does not exist on the PC (e.g. an
-AVR-only header), add a stub header under tools/emulator/include/ with the
+AVR-only header), add a stub header under tools/ebitx/include/ with the
 minimum declarations needed to make it compile. See Wire.h and SPI.h as
 examples — they declare the class interface but all methods are stubs.
 
@@ -266,11 +266,11 @@ examples — they declare the class interface but all methods are stubs.
 Configuring the firmware root:
 
 By default firmware_root is "../../" — two directories up from
-tools/emulator/, which is the repo root when the emulator lives inside the
-standard tools/emulator/ folder.
+tools/ebitx/, which is the repo root when eBitx lives inside the
+standard tools/ebitx/ folder.
 
-To point the emulator at a different firmware directory, set firmware_root
-in sources.json. The path may be absolute or relative to tools/emulator/.
+To point eBitx at a different firmware directory, set firmware_root
+in sources.json. The path may be absolute or relative to tools/ebitx/.
 
 Absolute path:
 
@@ -279,7 +279,7 @@ Absolute path:
       "firmware_sources": [ ... ]
     }
 
-Relative path (sibling directory two levels up from tools/emulator/):
+Relative path (sibling directory two levels up from tools/ebitx/):
 
     {
       "firmware_root": "../../../ubitx-experimental/",
@@ -289,7 +289,7 @@ Relative path (sibling directory two levels up from tools/emulator/):
 If the directory does not exist, CMake stops at configure time with a clear
 error message pointing back to sources.json.
 
-This makes it possible to keep one copy of tools/emulator/ and test
+This makes it possible to keep one copy of tools/ebitx/ and test
 multiple firmware versions side by side — each version gets its own
 sources.json pointing at its own root.
 ```
@@ -334,7 +334,7 @@ include/avr/pgmspace.h       PROGMEM shim — strips AVR-specific attributes so 
 ```
 Committed to git (present after git clone):
 
-    tools/emulator/
+    tools/ebitx/
       CMakeLists.txt
       sources.json
       launch.bat
@@ -352,11 +352,11 @@ Committed to git (present after git clone):
 
 Generated locally (not in git, rebuilt automatically by launch.bat):
 
-    tools/emulator/build/
-      ubitx_emulator.exe      compiled binary
+    tools/ebitx/build/
+      ebitx.exe               compiled binary
       SDL2.dll                copied from MSYS2 by CMake post build step
       SDL3.dll                copied from MSYS2 by CMake post build step
-      eeprom.bin              created by the emulator on first run
+      eeprom.bin              created by eBitx on first run
 
 
 A fresh clone on a new machine only needs MSYS2 installed, then launch.bat
@@ -377,20 +377,20 @@ ERROR: MinGW64 not found at C:\msys64          MSYS2 installed to a             
 CMake configure failed                         cmake not found, or source          Make sure the MINGW path is correct; launch.bat
                                                path corrupt                        must be run from within the repo — do not move it
 
-Build failed: "permission denied" on the exe  Emulator still running              Close the emulator window, then run launch.bat again
+Build failed: "permission denied" on the exe  eBitx still running                 Close the eBitx window, then run launch.bat again
 
 Window opens then immediately crashes:         SDL3.dll missing next               Run launch.bat again — the CMake post build step
   Failed loading SDL3 library                  to the exe                          copies it; if it still fails, verify SDL2 was
                                                                                    installed via pacman in the MinGW64 terminal
 
-Antivirus quarantines ubitx_emulator.exe       Windows Defender flags              Add tools\emulator\build\ to your antivirus
+Antivirus quarantines ebitx.exe                Windows Defender flags              Add tools\ebitx\build\ to your antivirus
                                                MinGW compiled exes                 exclusion list; the exe is built from source
                                                                                    you can inspect
 
 pacman: command not found or package errors    Wrong MSYS2 terminal used           Use the MSYS2 MinGW64 terminal (labelled MinGW64),
                                                                                    not the plain MSYS2 or UCRT64 terminal
 
-Black console window appears behind SDL window Old build without -mwindows         Delete tools\emulator\build\ and run launch.bat
+Black console window appears behind SDL window Old build without -mwindows         Delete tools\ebitx\build\ and run launch.bat
                                                flag                                again to force a full rebuild
 
 Touch does not register                        Mouse click too short               Hold the mouse button down briefly — clicks shorter
@@ -414,7 +414,7 @@ Settings or callsign reset on every run        eeprom.bin not found next        
   correct; nothing is transmitted.
 
 - Frequency calibration and BFO setup write to Si5351 which is a stub in
-  the emulator. These must be done on hardware.
+  eBitx. These must be done on hardware.
 
 - EEPROM persists between runs — build/eeprom.bin stores frequencies and
   callsign. Delete it to reset to factory defaults.

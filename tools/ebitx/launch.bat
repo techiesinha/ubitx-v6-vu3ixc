@@ -1,5 +1,5 @@
 @echo off
-:: Build the uBitx v6 UI emulator on Windows (requires MSYS2 + MinGW64).
+:: Build and launch eBitx on Windows (requires MSYS2 + MinGW64).
 :: Run once to configure; subsequent runs only recompile changed files.
 ::
 :: Controls when running (also shown in the right-hand help panel):
@@ -32,5 +32,5 @@ echo Building...
 if errorlevel 1 ( echo Build failed. & pause & exit /b 1 )
 
 echo.
-echo Done. Running emulator...
-start "" "%BUILD%\ubitx_emulator.exe"
+echo Done. Launching eBitx...
+start "" "%BUILD%\ebitx.exe"

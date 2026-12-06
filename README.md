@@ -1,4 +1,4 @@
-﻿# uBitxV6 (Firmware) and EBitx (UI Emulator)
+﻿# uBitxV6 (Firmware) and eBitx (UI Emulator)
 Arduino firmware for the uBitx v6 HF transceiver, VU3IXC fork
 
 ![Build](https://img.shields.io/github/actions/workflow/status/techiesinha/ubitx-v6-vu3ixc/build.yml?label=build)
@@ -15,7 +15,7 @@ A maintained fork of the original uBitx v6 firmware, actively developed to make 
 radio more reliable and useful for everyday operation.
 Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-**EBitx (UI Emulator)** — test firmware UI changes on a Windows PC without flashing the radio. Renders the full 320×240 display in an SDL2 window with keyboard and touch input. See [tools/emulator/Emulator.md](tools/emulator/Emulator.md) for setup and usage.
+**eBitx (UI Emulator)** — test firmware UI changes on a Windows PC without flashing the radio. Renders the full 320×240 display in an SDL2 window with keyboard and touch input. See [tools/ebitx/eBitx.md](tools/ebitx/eBitx.md) for setup and usage.
 
 **What this fork adds:**
 - Operator callsign displayed permanently in the status bar
@@ -139,7 +139,21 @@ This is released under GPL v3 license.
 | # | PR | Version | Feature | Description |
 |---|-----|---------|---------|-------------|
 | 1 | [PR #7](https://github.com/techiesinha/ubitx-v6-vu3ixc/pull/7) | [v6.2](https://github.com/techiesinha/ubitx-v6-vu3ixc/releases/tag/v6.2) | **Operator callsign entry and persistent status bar display** | Adds a 6-character operator callsign entered via a new "Callsign..." item in the Setup menu, stored in EEPROM (addresses 360–365), and displayed right-aligned in the bottom status bar. The encoder cycles through space, A–Z and 0–9 for each character; a short press advances to the next position (saving on the last); a long press (≥ 500 ms) cancels without saving. If no callsign is set (all spaces), the firmware version is shown instead. The callsign is redrawn as part of the existing status bar refresh; no additional screen updates introduced. Also resolves the pre-existing issue where the firmware version text was permanently erased by any `drawStatusbar()` call. |
-| 2 | [PR #77](https://github.com/techiesinha/ubitx-v6-vu3ixc/pull/77) | — | **UI Emulator (EBitx)** | Compiles the firmware's UI code on a Windows PC and renders the 320×240 display in an SDL2 window alongside a keyboard-controls help panel. No hardware required — test UI changes immediately without flashing the radio. See [Emulator.md](tools/emulator/Emulator.md) for full documentation. |
+
+</small>
+
+</details>
+
+---
+
+<details>
+<summary>EBitx Releases</summary>
+
+<small>
+
+| # | PR | Version | Description |
+|---|-----|---------|-------------|
+| 1 | [PR #77](https://github.com/techiesinha/ubitx-v6-vu3ixc/pull/77) | [ebitx-v1.0.0](https://github.com/techiesinha/ubitx-v6-vu3ixc/releases/tag/ebitx-v1.0.0) | **eBitx v1.0.0** — Compiles the firmware's UI code on a Windows PC and renders the 320×240 display in an SDL2 window alongside a keyboard-controls help panel. No hardware required; test UI changes immediately without flashing the radio. See [Emulator.md](tools/ebitx/eBitx.md) for full documentation. |
 
 </small>
 
