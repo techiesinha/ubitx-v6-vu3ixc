@@ -18,13 +18,13 @@ jobs:
         run: |
           FILES=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD")
 
-          if echo "$FILES" | grep -q '^tools/ebitx/'; then
+          if grep -q '^tools/ebitx/' <<< "$FILES"; then
             HAS_EBITX=1
           else
             HAS_EBITX=0
           fi
 
-          if echo "$FILES" | grep -qE '^[^/]+\.(cpp|h|ino)$'; then
+          if grep -qE '^[^/]+\.(cpp|h|ino)$' <<< "$FILES"; then
             HAS_FIRMWARE=1
           else
             HAS_FIRMWARE=0
