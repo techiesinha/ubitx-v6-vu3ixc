@@ -4,7 +4,7 @@ Arduino firmware for the uBitx v6 HF transceiver, VU3IXC fork
 ![Build](https://img.shields.io/github/actions/workflow/status/techiesinha/ubitx-v6-vu3ixc/build.yml?label=build)
 ![Flash](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/techiesinha/ubitx-v6-vu3ixc/badges/flash.json)
 ![RAM](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/techiesinha/ubitx-v6-vu3ixc/badges/ram.json)
-![Firmware](https://img.shields.io/github/v/tag/techiesinha/ubitx-v6-vu3ixc?label=firmware&color=blue)
+![Firmware](https://img.shields.io/github/v/tag/techiesinha/ubitx-v6-vu3ixc?label=firmware&color=blue&filter=v*)
 ![License](https://img.shields.io/github/license/techiesinha/ubitx-v6-vu3ixc)
 ![Last Commit](https://img.shields.io/github/last-commit/techiesinha/ubitx-v6-vu3ixc)
 ![Radio](https://img.shields.io/badge/radio-uBitx%20v6-red)
@@ -147,13 +147,13 @@ This is released under GPL v3 license.
 ---
 
 <details>
-<summary>EBitx Releases</summary>
+<summary>eBitx Releases</summary>
 
 <small>
 
 | # | PR | Version | Description |
 |---|-----|---------|-------------|
-| 1 | [PR #77](https://github.com/techiesinha/ubitx-v6-vu3ixc/pull/77) | — | **eBitx v1.0.0** — Compiles the firmware's UI code on a Windows PC and renders the 320×240 display in an SDL2 window alongside a keyboard-controls help panel. No hardware required; test UI changes immediately without flashing the radio. See [Emulator.md](tools/ebitx/eBitx.md) for full documentation. |
+| 1 | [PR #77](https://github.com/techiesinha/ubitx-v6-vu3ixc/pull/77) | — | **eBitx v1.0.0** — Compiles the firmware's UI code on a Windows PC and renders the 320×240 display in an SDL2 window alongside a keyboard-controls help panel. No hardware required; test UI changes immediately without flashing the radio. See [eBitx.md](tools/ebitx/eBitx.md) for full documentation. |
 
 </small>
 
