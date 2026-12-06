@@ -23,13 +23,13 @@ on:
 
 jobs:
   compile:
-    name: compile-sketch
+    name: check-if-code-compiles
     runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v5
 
-      - name: compile-sketch
+      - name: check-if-code-compiles
         uses: arduino/compile-sketches@v1
         with:
           fqbn: arduino:avr:nano:cpu=atmega328old
