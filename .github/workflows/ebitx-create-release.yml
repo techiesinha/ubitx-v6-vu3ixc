@@ -72,7 +72,7 @@ jobs:
         if: steps.check_release.outputs.exists != 'true'
         run: |
           VERSION="${{ steps.version.outputs.version }}"
-          FOOTER=$(printf '\n___\n> **This is an eBitx release.** eBitx is the PC-side UI emulator for the uBitx v6 — it does not affect radio firmware. Firmware changes merged in the same window, if any, are listed under **Firmware Changes (Unreleased)** above. They will appear in their own categories when the next firmware release is tagged. For the firmware changelog see the [firmware releases](https://github.com/techiesinha/ubitx-v6-vu3ixc/releases?q=firmware-v) page.')
+          FOOTER=$(printf '\n___\n> This repo also contains the **uBitx v6 firmware**. For the firmware changelog see the [firmware releases](https://github.com/techiesinha/ubitx-v6-vu3ixc/releases?q=firmware-v) page.')
 
           PREV_TAG=$(git tag --sort=-version:refname | grep '^ebitx-v' | sed -n '2p')
           if [ -n "$PREV_TAG" ]; then
@@ -103,16 +103,12 @@ jobs:
               ([.labels[].name] | contains(["bug"]) | not) and
               ([.labels[].name] | contains(["chore"]) | not)
             ) | "- \(.title) [#\(.number)](\(.url))"')
-          FIRMWARE=$(echo "$ALL_PRS" | jq -r \
-            '.[] | select([.labels[].name] | contains(["ebitx"]) | not) |
-             "- \(.title) [#\(.number)](\(.url))"')
 
           NOTES=""
           [ -n "$FEATURES" ]    && NOTES+="## New Features"$'\n'"$FEATURES"$'\n\n'
           [ -n "$BUGS" ]        && NOTES+="## Bug Fixes"$'\n'"$BUGS"$'\n\n'
           [ -n "$MAINT" ]       && NOTES+="## Maintenance"$'\n'"$MAINT"$'\n\n'
           [ -n "$EBITX_OTHER" ] && NOTES+="## Other eBitx Changes"$'\n'"$EBITX_OTHER"$'\n\n'
-          [ -n "$FIRMWARE" ]    && NOTES+="## Firmware Changes (Unreleased)"$'\n'"$FIRMWARE"$'\n\n'
 
           gh release create "$VERSION" \
             --title "eBitx-${VERSION#ebitx-}" \
