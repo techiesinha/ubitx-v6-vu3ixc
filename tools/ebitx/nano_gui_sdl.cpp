@@ -393,7 +393,7 @@ void displayInit() {
     }
 
     gWin = SDL_CreateWindow(
-        EMULATOR_NAME "  " EMULATOR_VERSION,
+        EBITX_NAME "  " EBITX_VERSION,
         SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
         TOTAL_W * 2, DISPLAY_H * 2, 0);
     if (!gWin) { fprintf(stderr, "SDL_CreateWindow: %s\n", SDL_GetError()); exit(1); }
