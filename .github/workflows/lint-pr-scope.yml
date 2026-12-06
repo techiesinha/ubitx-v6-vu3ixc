@@ -1,0 +1,37 @@
+name: lint-pr-scope
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  check-mixed-changes:
+    name: check-no-mixed-pr-for-ubitx-ebitx
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: check-no-mixed-firmware-ebitx
+        run: |
+          FILES=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD")
+
+          if echo "$FILES" | grep -q '^tools/ebitx/'; then
+            HAS_EBITX=1
+          else
+            HAS_EBITX=0
+          fi
+
+          if echo "$FILES" | grep -qE '^[^/]+\.(cpp|h|ino)$'; then
+            HAS_FIRMWARE=1
+          else
+            HAS_FIRMWARE=0
+          fi
+
+          if [ "$HAS_EBITX" -eq 1 ] && [ "$HAS_FIRMWARE" -eq 1 ]; then
+            echo "ERROR: This PR changes both firmware source files and eBitx files."
+            echo "Split into two PRs: one for the firmware change, one for the eBitx change."
+            exit 1
+          fi

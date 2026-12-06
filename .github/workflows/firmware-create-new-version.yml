@@ -1,7 +1,7 @@
-name: Version Bump
+name: firmware-create-new-version
 
 on:
-  # Manual trigger from GitHub UI: Actions tab → Version Bump → Run workflow
+  # Manual trigger from GitHub UI: Actions tab → firmware-create-new-version → Run workflow
   workflow_dispatch:
     inputs:
       bump_type:
@@ -143,4 +143,4 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.UBITXV6_VERSION_BUMP_TOKEN }}
 
-      # Tag and GitHub Release are created by create-release.yml when this PR is merged.
+      # Tag and GitHub Release are created by firmware-create-release.yml when this PR is merged.

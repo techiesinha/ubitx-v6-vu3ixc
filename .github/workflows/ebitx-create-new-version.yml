@@ -1,0 +1,122 @@
+name: ebitx-create-new-version
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump_type:
+        description: 'Bump type'
+        required: true
+        type: choice
+        options:
+          - patch
+          - minor
+
+jobs:
+  ebitx-version-bump:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+
+    steps:
+      - name: verify-owner
+        if: github.actor != github.repository_owner
+        run: |
+          echo "ERROR: Only the repository owner can trigger an eBitx version bump."
+          exit 1
+
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.UBITXV6_VERSION_BUMP_TOKEN }}
+
+      - name: bump-version
+        id: bump
+        run: |
+          CURRENT=$(grep -oP '(?<=#define EBITX_VERSION "v)[^"]+' tools/ebitx/nano_gui_sdl.cpp)
+          if [ -z "$CURRENT" ]; then
+            echo "ERROR: EBITX_VERSION not found in tools/ebitx/nano_gui_sdl.cpp"
+            exit 1
+          fi
+          echo "Current eBitx version: v$CURRENT"
+
+          IFS='.' read -r MAJOR MINOR PATCH <<< "$CURRENT"
+          PATCH=${PATCH:-0}
+
+          if [ "${{ inputs.bump_type }}" = "minor" ]; then
+            MINOR=$((MINOR + 1))
+            PATCH=0
+          else
+            PATCH=$((PATCH + 1))
+          fi
+
+          NEW="${MAJOR}.${MINOR}.${PATCH}"
+          echo "New eBitx version: v$NEW"
+
+          CURRENT_ESCAPED="${CURRENT//./\\.}"
+          sed -i "s/#define EBITX_VERSION \"v${CURRENT_ESCAPED}\"/#define EBITX_VERSION \"v${NEW}\"/" tools/ebitx/nano_gui_sdl.cpp
+          grep -q "EBITX_VERSION \"v${NEW}\"" tools/ebitx/nano_gui_sdl.cpp || {
+            echo "ERROR: sed did not update nano_gui_sdl.cpp — pattern did not match."
+            exit 1
+          }
+
+          echo "new_version=ebitx-v$NEW" >> "$GITHUB_OUTPUT"
+
+      - name: stamp-readme
+        run: |
+          # Replace ebitx-next placeholders in the EBitx Releases table with the new version.
+          sed -i "s/| ebitx-next |/| ${{ steps.bump.outputs.new_version }} |/g" README.md
+
+      - name: create-branch-and-push
+        run: |
+          set -e
+          VERSION="${{ steps.bump.outputs.new_version }}"
+          BRANCH="chore-ebitx-version-bump-${VERSION}"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          git checkout -b "$BRANCH"
+          git add tools/ebitx/nano_gui_sdl.cpp README.md
+          git commit \
+            -m "Chore: bump eBitx version to ${VERSION}" \
+            -m "Manual ${{ inputs.bump_type }} bump via workflow_dispatch."
+
+          git push --set-upstream origin "$BRANCH" --force
+
+      - name: open-pr
+        run: |
+          VERSION="${{ steps.bump.outputs.new_version }}"
+          BRANCH="chore-ebitx-version-bump-${VERSION}"
+
+          EXISTING=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$EXISTING" ]; then
+            echo "PR #$EXISTING already exists for $BRANCH — branch updated via force push, skipping PR creation."
+            exit 0
+          fi
+
+          gh pr create \
+            --title "Chore: bump eBitx version to ${VERSION}" \
+            --body "## Summary
+          Bump eBitx version to ${VERSION} (${{ inputs.bump_type }} bump).
+
+          ## Changes
+
+          | File | Change |
+          |------|--------|
+          | \`tools/ebitx/nano_gui_sdl.cpp\` | \`EBITX_VERSION\` updated to ${VERSION} |
+          | \`README.md\` | All ebitx-next placeholders stamped with ${VERSION} |
+
+          ## Testing
+          - Steps performed: Triggered manually via workflow_dispatch
+          - Result: eBitx version bumped, README placeholders updated
+
+          ## Checklist
+          - [x] No firmware behaviour changed
+          - [x] README updated if needed" \
+            --base main \
+            --head "$BRANCH"
+        env:
+          GH_TOKEN: ${{ secrets.UBITXV6_VERSION_BUMP_TOKEN }}
+
+      # Tag and GitHub Release are created by ebitx-create-release.yml when this PR is merged.
