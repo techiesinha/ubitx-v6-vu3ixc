@@ -6,3 +6,6 @@ feature:
 
 chore:
   - head-branch: ['^chore-']
+
+# ebitx label is applied by the labeler workflow via changed-file detection,
+# not by this config file. This file only drives branch-prefix labels.

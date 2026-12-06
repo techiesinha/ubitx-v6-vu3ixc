@@ -1,0 +1,64 @@
+name: lint-pr-scope
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  check-mixed-changes:
+    name: check-no-mixed-pr-for-ubitx-ebitx
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: check-no-mixed-pr-for-ubitx-ebitx
+        run: |
+          FILES=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD")
+
+          if grep -q '^tools/ebitx/' <<< "$FILES"; then
+            HAS_EBITX=1
+          else
+            HAS_EBITX=0
+          fi
+
+          if grep -qE '^[^/]+\.(cpp|h|ino)$' <<< "$FILES"; then
+            HAS_FIRMWARE=1
+          else
+            HAS_FIRMWARE=0
+          fi
+
+          if [ "$HAS_EBITX" -eq 1 ] && [ "$HAS_FIRMWARE" -eq 1 ]; then
+            echo "ERROR: This PR changes both firmware source files and eBitx files."
+            echo "Split into two PRs: one for the firmware change, one for the eBitx change."
+            exit 1
+          fi
+
+  check-firmware-baseline:
+    name: check-no-unversioned-firmware-before-ebitx-merge
+    runs-on: ubuntu-latest
+    if: startsWith(github.head_ref, 'chore-ebitx-version-bump-')
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: check-no-unversioned-firmware-before-ebitx-merge
+        run: |
+          LATEST_FW_TAG=$(git tag --sort=-v:refname | grep -E '^v[0-9]' | head -1)
+          if [ -z "$LATEST_FW_TAG" ]; then
+            echo "No firmware tag found — skipping firmware baseline check."
+            exit 0
+          fi
+          echo "Latest firmware tag: $LATEST_FW_TAG"
+          DIFF=$(git diff "$LATEST_FW_TAG" "origin/${{ github.base_ref }}" -- \
+            '*.h' '*.cpp' '*.ino' ':(exclude)tools/*')
+          if [ -n "$DIFF" ]; then
+            echo "ERROR: Unreleased firmware changes exist on main since $LATEST_FW_TAG."
+            echo "Run firmware-create-new-version first, then re-trigger the eBitx bump."
+            exit 1
+          fi
+          echo "Firmware baseline is clean at $LATEST_FW_TAG — merge is safe."

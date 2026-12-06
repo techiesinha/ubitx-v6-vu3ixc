@@ -8,10 +8,18 @@ on:
       - '**.ino'
       - '**.cpp'
       - '**.h'
+      - '!tools/**'
       - '.github/workflows/build.yml'
       - '.github/scripts/**.py'
   pull_request:
     branches: [main]
+    paths:
+      - '**.ino'
+      - '**.cpp'
+      - '**.h'
+      - '!tools/**'
+      - '.github/workflows/build.yml'
+      - '.github/scripts/**.py'
   workflow_dispatch:
     inputs:
       action:
@@ -22,14 +30,14 @@ on:
           - Refresh size badges
 
 jobs:
-  compile:
-    name: compile-sketch
+  check-if-firmware-compiles:
+    name: check-if-firmware-compiles
     runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v5
 
-      - name: compile-sketch
+      - name: check-if-firmware-compiles
         uses: arduino/compile-sketches@v1
         with:
           fqbn: arduino:avr:nano:cpu=atmega328old
@@ -47,9 +55,9 @@ jobs:
           path: sketches-report/
           retention-days: 1
 
-  size-report:
-    name: size-report
-    needs: compile
+  publish-firmware-size:
+    name: publish-firmware-size
+    needs: check-if-firmware-compiles
     runs-on: ubuntu-latest
     permissions:
       contents: write

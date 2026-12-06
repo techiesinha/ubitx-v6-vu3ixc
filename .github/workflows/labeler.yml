@@ -18,15 +18,26 @@ jobs:
         with:
           script: |
             const branch = context.payload.pull_request.head.ref.trim().toLowerCase();
-            let label;
-            if (branch.startsWith('bug-')) label = 'bug';
-            else if (branch.startsWith('feature-')) label = 'feature';
-            else if (branch.startsWith('chore-')) label = 'chore';
-            else return;
+            const labels = [];
 
-            await github.rest.issues.addLabels({
+            if (branch.startsWith('bug-')) labels.push('bug');
+            else if (branch.startsWith('feature-')) labels.push('feature');
+            else if (branch.startsWith('chore-')) labels.push('chore');
+
+            const files = await github.paginate(github.rest.pulls.listFiles, {
               owner: context.repo.owner,
               repo: context.repo.repo,
-              issue_number: context.issue.number,
-              labels: [label]
+              pull_number: context.issue.number,
             });
+            if (files.some(f => f.filename.startsWith('tools/ebitx/'))) {
+              labels.push('ebitx');
+            }
+
+            if (labels.length > 0) {
+              await github.rest.issues.addLabels({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                labels
+              });
+            }
