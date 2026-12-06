@@ -35,3 +35,30 @@ jobs:
             echo "Split into two PRs: one for the firmware change, one for the eBitx change."
             exit 1
           fi
+
+  check-firmware-baseline:
+    name: check-firmware-baseline-for-ebitx-bump
+    runs-on: ubuntu-latest
+    if: startsWith(github.head_ref, 'chore-ebitx-version-bump-')
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: check-no-unreleased-firmware-on-main
+        run: |
+          LATEST_FW_TAG=$(git tag --sort=-v:refname | grep -E '^v[0-9]' | head -1)
+          if [ -z "$LATEST_FW_TAG" ]; then
+            echo "No firmware tag found — skipping firmware baseline check."
+            exit 0
+          fi
+          echo "Latest firmware tag: $LATEST_FW_TAG"
+          DIFF=$(git diff "$LATEST_FW_TAG" "origin/${{ github.base_ref }}" -- \
+            '*.h' '*.cpp' '*.ino' ':(exclude)tools/*')
+          if [ -n "$DIFF" ]; then
+            echo "ERROR: Unreleased firmware changes exist on main since $LATEST_FW_TAG."
+            echo "Run firmware-create-new-version first, then re-trigger the eBitx bump."
+            exit 1
+          fi
+          echo "Firmware baseline is clean at $LATEST_FW_TAG — merge is safe."
