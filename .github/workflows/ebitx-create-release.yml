@@ -72,27 +72,43 @@ jobs:
         if: steps.check_release.outputs.exists != 'true'
         run: |
           VERSION="${{ steps.version.outputs.version }}"
-          FOOTER=$(printf '\n___\n> **This is an eBitx release.** eBitx is the PC-side UI emulator for the uBitx v6 — it does not affect radio firmware. Firmware changes may have been merged alongside these eBitx changes but are not listed here. For the firmware changelog see the [firmware releases](https://github.com/techiesinha/ubitx-v6-vu3ixc/releases?q=firmware-v) page.')
+          FOOTER=$(printf '\n___\n> **This is an eBitx release.** eBitx is the PC-side UI emulator for the uBitx v6 — it does not affect radio firmware. Firmware changes merged in the same window appear in **Firmware Changes (Unreleased)** above. They will appear in their own categories when the next firmware release is tagged. For the firmware changelog see the [firmware releases](https://github.com/techiesinha/ubitx-v6-vu3ixc/releases?q=firmware-v) page.')
 
           PREV_TAG=$(git tag --sort=-version:refname | grep '^ebitx-v' | sed -n '2p')
           if [ -n "$PREV_TAG" ]; then
-            gh release create "$VERSION" \
-              --title "eBitx-${VERSION#ebitx-}" \
-              --generate-notes \
-              --notes-start-tag "$PREV_TAG" \
-              --verify-tag
-            BODY=$(gh release view "$VERSION" --json body --jq '.body')
-            gh release edit "$VERSION" --notes "${BODY}${FOOTER}"
+            BOUNDARY=$(git log -1 --format=%cI "$PREV_TAG" | cut -c1-10)
+            ALL_PRS=$(gh pr list --state merged \
+              --search "merged:>$BOUNDARY" \
+              --json number,title,url,labels \
+              --limit 200)
           else
-            # First eBitx release — scope notes to ebitx-labelled PRs only to
-            # avoid pulling in the entire firmware history since the last firmware tag.
-            NOTES=$(gh pr list --state merged --label ebitx \
-              --json number,title,url \
-              --jq '.[] | "- \(.title) [\(.number)](\(.url))"')
-            gh release create "$VERSION" \
-              --title "eBitx-${VERSION#ebitx-}" \
-              --notes "${NOTES:-Initial release.}${FOOTER}" \
-              --verify-tag
+            ALL_PRS=$(gh pr list --state merged \
+              --json number,title,url,labels \
+              --limit 200)
           fi
+
+          FEATURES=$(echo "$ALL_PRS" | jq -r \
+            '.[] | select([.labels[].name] | contains(["ebitx"]) and contains(["feature"])) |
+             "- \(.title) [#\(.number)](\(.url))"')
+          BUGS=$(echo "$ALL_PRS" | jq -r \
+            '.[] | select([.labels[].name] | contains(["ebitx"]) and contains(["bug"])) |
+             "- \(.title) [#\(.number)](\(.url))"')
+          MAINT=$(echo "$ALL_PRS" | jq -r \
+            '.[] | select([.labels[].name] | contains(["ebitx"]) and contains(["chore"])) |
+             "- \(.title) [#\(.number)](\(.url))"')
+          FIRMWARE=$(echo "$ALL_PRS" | jq -r \
+            '.[] | select([.labels[].name] | contains(["ebitx"]) | not) |
+             "- \(.title) [#\(.number)](\(.url))"')
+
+          NOTES=""
+          [ -n "$FEATURES" ] && NOTES+="## New Features"$'\n'"$FEATURES"$'\n\n'
+          [ -n "$BUGS" ]     && NOTES+="## Bug Fixes"$'\n'"$BUGS"$'\n\n'
+          [ -n "$MAINT" ]    && NOTES+="## Maintenance"$'\n'"$MAINT"$'\n\n'
+          [ -n "$FIRMWARE" ] && NOTES+="## Firmware Changes (Unreleased)"$'\n'"$FIRMWARE"$'\n\n'
+
+          gh release create "$VERSION" \
+            --title "eBitx-${VERSION#ebitx-}" \
+            --notes "${NOTES:-Initial release.}${FOOTER}" \
+            --verify-tag
         env:
           GH_TOKEN: ${{ secrets.UBITXV6_VERSION_BUMP_TOKEN }}

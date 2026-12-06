@@ -153,7 +153,7 @@ This is released under GPL v3 license.
 
 | # | PR | Version | Description |
 |---|-----|---------|-------------|
-| 1 | [PR #77](https://github.com/techiesinha/ubitx-v6-vu3ixc/pull/77) | — | **eBitx v1.0.0** — Compiles the firmware's UI code on a Windows PC and renders the 320×240 display in an SDL2 window alongside a keyboard-controls help panel. No hardware required; test UI changes immediately without flashing the radio. See [eBitx.md](tools/ebitx/eBitx.md) for full documentation. |
+| 1 | [PR #77](https://github.com/techiesinha/ubitx-v6-vu3ixc/pull/77) | ebitx-next | **eBitx v1.0.0** — Compiles the firmware's UI code on a Windows PC and renders the 320×240 display in an SDL2 window alongside a keyboard-controls help panel. No hardware required; test UI changes immediately without flashing the radio. See [eBitx.md](tools/ebitx/eBitx.md) for full documentation. |
 
 </small>
 

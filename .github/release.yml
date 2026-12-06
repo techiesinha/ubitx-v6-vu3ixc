@@ -15,7 +15,7 @@ changelog:
         - chore
       exclude-labels:
         - ebitx
-    - title: eBitx
+    - title: eBitx (Unreleased)
       labels:
         - ebitx
     - title: Other Changes
