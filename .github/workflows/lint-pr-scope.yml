@@ -14,7 +14,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: check-no-mixed-firmware-ebitx
+      - name: check-no-mixed-pr-for-ubitx-ebitx
         run: |
           FILES=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD")
 
@@ -46,7 +46,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: check-no-unreleased-firmware-on-main
+      - name: check-no-unversioned-firmware-before-ebitx-merge
         run: |
           LATEST_FW_TAG=$(git tag --sort=-v:refname | grep -E '^v[0-9]' | head -1)
           if [ -z "$LATEST_FW_TAG" ]; then
