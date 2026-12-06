@@ -10,13 +10,13 @@ changelog:
         - bug
       exclude-labels:
         - ebitx
-    - title: eBitx
-      labels:
-        - ebitx
     - title: Maintenance
       labels:
         - chore
       exclude-labels:
+        - ebitx
+    - title: eBitx
+      labels:
         - ebitx
     - title: Other Changes
       labels:
