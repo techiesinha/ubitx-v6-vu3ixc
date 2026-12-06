@@ -119,4 +119,4 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.UBITXV6_VERSION_BUMP_TOKEN }}
 
-      # Tag and GitHub Release are created by create-release.yml when this PR is merged.
+      # Tag and GitHub Release are created by ebitx-create-release.yml when this PR is merged.
