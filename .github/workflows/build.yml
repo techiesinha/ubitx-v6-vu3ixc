@@ -13,13 +13,6 @@ on:
       - '.github/scripts/**.py'
   pull_request:
     branches: [main]
-    paths:
-      - '**.ino'
-      - '**.cpp'
-      - '**.h'
-      - '!tools/**'
-      - '.github/workflows/build.yml'
-      - '.github/scripts/**.py'
   workflow_dispatch:
     inputs:
       action:
@@ -33,11 +26,34 @@ jobs:
   check-if-firmware-compiles:
     name: check-if-firmware-compiles
     runs-on: ubuntu-latest
+    outputs:
+      firmware-changed: ${{ steps.detect.outputs.firmware }}
 
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: detect-firmware-changes
+        id: detect
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE="${{ github.event.pull_request.base.sha }}"
+          else
+            BASE="${{ github.event.before }}"
+          fi
+          CHANGED=$(git diff --name-only "$BASE" "${{ github.sha }}" -- \
+            '*.ino' '*.cpp' '*.h' ':!tools/**' \
+            '.github/workflows/build.yml' '.github/scripts/*.py' 2>/dev/null || true)
+          if [ -n "$CHANGED" ]; then
+            echo "firmware=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No firmware files changed — skipping compilation."
+            echo "firmware=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: check-if-firmware-compiles
+        if: steps.detect.outputs.firmware == 'true'
         uses: arduino/compile-sketches@v1
         with:
           fqbn: arduino:avr:nano:cpu=atmega328old
@@ -49,6 +65,7 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: upload-sketches-report
+        if: steps.detect.outputs.firmware == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: sketches-report
@@ -58,6 +75,7 @@ jobs:
   publish-firmware-size:
     name: publish-firmware-size
     needs: check-if-firmware-compiles
+    if: needs.check-if-firmware-compiles.outputs.firmware-changed == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write
