@@ -47,8 +47,8 @@ jobs:
           path: sketches-report/
           retention-days: 1
 
-  size-report:
-    name: size-report
+  publish-firmware-size:
+    name: publish-firmware-size
     needs: compile
     runs-on: ubuntu-latest
     permissions:
