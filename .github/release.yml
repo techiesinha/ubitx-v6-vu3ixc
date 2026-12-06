@@ -6,6 +6,9 @@ changelog:
     - title: Bug Fixes
       labels:
         - bug
+    - title: eBitx
+      labels:
+        - ebitx
     - title: Maintenance
       labels:
         - chore
@@ -15,4 +18,5 @@ changelog:
       exclude-labels:
         - feature
         - bug
+        - ebitx
         - chore

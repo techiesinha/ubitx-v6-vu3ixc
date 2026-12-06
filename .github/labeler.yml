@@ -6,3 +6,7 @@ feature:
 
 chore:
   - head-branch: ['^chore-']
+
+ebitx:
+  - changed-files:
+    - any-glob-to-any-file: ['tools/ebitx/**']
