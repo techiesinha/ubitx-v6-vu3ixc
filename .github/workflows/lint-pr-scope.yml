@@ -37,7 +37,7 @@ jobs:
           fi
 
   check-firmware-baseline:
-    name: check-firmware-baseline-for-ebitx-bump
+    name: check-no-unversioned-firmware-before-ebitx-merge
     runs-on: ubuntu-latest
     if: startsWith(github.head_ref, 'chore-ebitx-version-bump-')
 
