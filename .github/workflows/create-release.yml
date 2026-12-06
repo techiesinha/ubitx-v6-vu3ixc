@@ -79,3 +79,77 @@ jobs:
             --verify-tag
         env:
           GH_TOKEN: ${{ secrets.UBITXV6_VERSION_BUMP_TOKEN }}
+
+  ebitx-release:
+    name: ebitx-create-release
+    if: |
+      github.event.pull_request.merged == true &&
+      github.event.pull_request.merged_by.login == github.repository_owner &&
+      startsWith(github.event.pull_request.head.ref, 'chore-ebitx-version-bump-')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.UBITXV6_VERSION_BUMP_TOKEN }}
+
+      - name: extract-version
+        id: version
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          VERSION=$(echo "$PR_TITLE" | grep -oP 'ebitx-v[0-9]+\.[0-9]+\.[0-9]+')
+          if [ -z "$VERSION" ]; then
+            echo "ERROR: Could not extract eBitx version from PR title: $PR_TITLE"
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Releasing eBitx version: $VERSION"
+
+      - name: check-tag-exists
+        id: check_tag
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          if git rev-parse "$VERSION" >/dev/null 2>&1; then
+            echo "Tag $VERSION already exists — skipping tag creation."
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: check-release-exists
+        id: check_release
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          if gh release view "$VERSION" >/dev/null 2>&1; then
+            echo "Release $VERSION already exists — skipping release creation."
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.UBITXV6_VERSION_BUMP_TOKEN }}
+
+      - name: create-tag
+        if: steps.check_tag.outputs.exists != 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git tag "${{ steps.version.outputs.version }}"
+          git push origin "${{ steps.version.outputs.version }}"
+
+      - name: create-github-release
+        if: steps.check_release.outputs.exists != 'true'
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          FW_VERSION=$(grep -oP '(?<=#define FIRMWARE_VERSION "v)[^"]+' ubitx.h)
+          gh release create "$VERSION" \
+            --title "eBitx ${VERSION#ebitx-}" \
+            --generate-notes \
+            --notes-start-tag "$(git tag --sort=-version:refname | grep '^ebitx-v' | sed -n '2p')" \
+            --verify-tag
+        env:
+          GH_TOKEN: ${{ secrets.UBITXV6_VERSION_BUMP_TOKEN }}
