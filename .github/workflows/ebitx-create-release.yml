@@ -96,15 +96,23 @@ jobs:
           MAINT=$(echo "$ALL_PRS" | jq -r \
             '.[] | select([.labels[].name] | contains(["ebitx"]) and contains(["chore"])) |
              "- \(.title) [#\(.number)](\(.url))"')
+          EBITX_OTHER=$(echo "$ALL_PRS" | jq -r \
+            '.[] | select(
+              ([.labels[].name] | contains(["ebitx"])) and
+              ([.labels[].name] | contains(["feature"]) | not) and
+              ([.labels[].name] | contains(["bug"]) | not) and
+              ([.labels[].name] | contains(["chore"]) | not)
+            ) | "- \(.title) [#\(.number)](\(.url))"')
           FIRMWARE=$(echo "$ALL_PRS" | jq -r \
             '.[] | select([.labels[].name] | contains(["ebitx"]) | not) |
              "- \(.title) [#\(.number)](\(.url))"')
 
           NOTES=""
-          [ -n "$FEATURES" ] && NOTES+="## New Features"$'\n'"$FEATURES"$'\n\n'
-          [ -n "$BUGS" ]     && NOTES+="## Bug Fixes"$'\n'"$BUGS"$'\n\n'
-          [ -n "$MAINT" ]    && NOTES+="## Maintenance"$'\n'"$MAINT"$'\n\n'
-          [ -n "$FIRMWARE" ] && NOTES+="## Firmware Changes (Unreleased)"$'\n'"$FIRMWARE"$'\n\n'
+          [ -n "$FEATURES" ]    && NOTES+="## New Features"$'\n'"$FEATURES"$'\n\n'
+          [ -n "$BUGS" ]        && NOTES+="## Bug Fixes"$'\n'"$BUGS"$'\n\n'
+          [ -n "$MAINT" ]       && NOTES+="## Maintenance"$'\n'"$MAINT"$'\n\n'
+          [ -n "$EBITX_OTHER" ] && NOTES+="## Other eBitx Changes"$'\n'"$EBITX_OTHER"$'\n\n'
+          [ -n "$FIRMWARE" ]    && NOTES+="## Firmware Changes (Unreleased)"$'\n'"$FIRMWARE"$'\n\n'
 
           gh release create "$VERSION" \
             --title "eBitx-${VERSION#ebitx-}" \

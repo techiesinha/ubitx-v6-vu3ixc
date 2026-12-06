@@ -80,7 +80,7 @@ jobs:
             --verify-tag
 
           BODY=$(gh release view "$VERSION" --json body --jq '.body')
-          FOOTER=$(printf '\n___\n> **This is a firmware release.** The **eBitx (Unreleased)** section above lists eBitx changes merged in the same window. They do not affect radio operation. eBitx changes appear here because eBitx and firmware share one repository. For the dedicated eBitx changelog where these changes appear in their own categories see the [eBitx releases](https://github.com/techiesinha/ubitx-v6-vu3ixc/releases?q=ebitx-v) page.')
+          FOOTER=$(printf '\n___\n> **This is a firmware release.** eBitx changes merged in the same window, if any, are listed under **eBitx (Unreleased)** above. They do not affect radio operation. eBitx changes appear here because eBitx and firmware share one repository. For the dedicated eBitx changelog where these changes appear in their own categories see the [eBitx releases](https://github.com/techiesinha/ubitx-v6-vu3ixc/releases?q=ebitx-v) page.')
           gh release edit "$VERSION" --notes "${BODY}${FOOTER}"
         env:
           GH_TOKEN: ${{ secrets.UBITXV6_VERSION_BUMP_TOKEN }}
