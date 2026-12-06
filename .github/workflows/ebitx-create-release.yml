@@ -80,9 +80,14 @@ jobs:
               --notes-start-tag "$PREV_TAG" \
               --verify-tag
           else
+            # First eBitx release — scope notes to ebitx-labelled PRs only to
+            # avoid pulling in the entire firmware history since the last firmware tag.
+            NOTES=$(gh pr list --state merged --label ebitx \
+              --json number,title,url \
+              --jq '.[] | "- \(.title) [\(.number)](\(.url))"')
             gh release create "$VERSION" \
               --title "eBitx ${VERSION#ebitx-}" \
-              --generate-notes \
+              --notes "${NOTES:-Initial release.}" \
               --verify-tag
           fi
         env:

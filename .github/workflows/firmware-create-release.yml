@@ -1,4 +1,4 @@
-name: Create Release
+name: firmware-create-release
 
 on:
   pull_request:
@@ -28,7 +28,7 @@ jobs:
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
         run: |
-          # PR title is set by version-bump.yml and is the reliable source of truth.
+          # PR title is set by firmware-create-new-version.yml and is the reliable source of truth.
           # Avoids a manual ubitx.h edit producing the wrong tag.
           VERSION=$(echo "$PR_TITLE" | grep -oP 'v[0-9]+\.[0-9]+(\.[0-9]+)?')
           if [ -z "$VERSION" ]; then

@@ -1,4 +1,4 @@
-name: Version Bump
+name: firmware-create-new-version
 
 on:
   # Manual trigger from GitHub UI: Actions tab → Version Bump → Run workflow
