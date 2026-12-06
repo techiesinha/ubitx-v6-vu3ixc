@@ -6,7 +6,7 @@ on:
 
 jobs:
   check-mixed-changes:
-    name: check-mixed-changes
+    name: check-no-mixed-pr-for-ubitx-ebitx
     runs-on: ubuntu-latest
 
     steps:
