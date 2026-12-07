@@ -128,7 +128,8 @@ jobs:
           cp /tmp/flash.json flash.json
           cp /tmp/ram.json ram.json
 
-          git add flash.json ram.json
+          echo "This branch is managed automatically by the Build workflow. It stores firmware size data for the README badges. Do not delete it." > README.md
+          git add flash.json ram.json README.md
           if git diff --staged --quiet; then
             echo "Badge data unchanged — skipping commit."
             exit 0
