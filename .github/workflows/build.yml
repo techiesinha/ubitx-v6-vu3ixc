@@ -128,7 +128,16 @@ jobs:
           cp /tmp/flash.json flash.json
           cp /tmp/ram.json ram.json
 
-          echo "This branch is managed automatically by the Build workflow. It stores firmware size data for the README badges. Do not delete it." > README.md
+          echo "# badges (auto-managed branch)" > README.md
+          echo "" >> README.md
+          echo "This branch is created and updated automatically by the Build workflow." >> README.md
+          echo "It holds flash.json and ram.json which power the firmware flash and RAM size" >> README.md
+          echo "badges shown on the README." >> README.md
+          echo "" >> README.md
+          echo "If this branch is deleted, the badges on the README will show" >> README.md
+          echo "'resource not found' until the next firmware push to main rebuilds it." >> README.md
+          echo "" >> README.md
+          echo "Do not delete or modify this branch manually." >> README.md
           git add flash.json ram.json README.md
           if git diff --staged --quiet; then
             echo "Badge data unchanged — skipping commit."
