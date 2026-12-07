@@ -128,7 +128,8 @@ jobs:
           cp /tmp/flash.json flash.json
           cp /tmp/ram.json ram.json
 
-          git add flash.json ram.json
+          printf '# badges (auto-managed branch)\n\nThis branch is created and updated automatically by the Build workflow.\nIt holds flash.json and ram.json which power the firmware flash and RAM size\nbadges shown on the README.\n\nIf this branch is deleted, the badges on the README will show\n"resource not found" until the next firmware push to main rebuilds it.\n\nDo not delete or modify this branch manually.\n' > README.md
+          git add flash.json ram.json README.md
           if git diff --staged --quiet; then
             echo "Badge data unchanged — skipping commit."
             exit 0
